@@ -1,5 +1,5 @@
 //
-//  swift_ui_appUITestsLaunchTests.swift
+//  SmokelessUITestsLaunchTests.swift
 //  swift ui appUITests
 //
 //  Created by barangocen on 24.08.2026.
@@ -7,7 +7,7 @@
 
 import XCTest
 
-final class swift_ui_appUITestsLaunchTests: XCTestCase {
+final class SmokelessUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

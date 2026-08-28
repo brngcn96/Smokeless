@@ -12,37 +12,37 @@
 			containerPortal = AF6ACFCC303C914E009BA3F7 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AF6ACFD3303C914E009BA3F7;
-			remoteInfo = "swift ui app";
+			remoteInfo = "Smokeless";
 		};
 		AF6ACFEE303C9151009BA3F7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AF6ACFCC303C914E009BA3F7 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AF6ACFD3303C914E009BA3F7;
-			remoteInfo = "swift ui app";
+			remoteInfo = "Smokeless";
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		AF6ACFD4303C914E009BA3F7 /* swift ui app.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "swift ui app.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		AF6ACFE3303C9151009BA3F7 /* swift ui appTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "swift ui appTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		AF6ACFED303C9151009BA3F7 /* swift ui appUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "swift ui appUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF6ACFD4303C914E009BA3F7 /* Smokeless.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Smokeless.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF6ACFE3303C9151009BA3F7 /* SmokelessTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SmokelessTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF6ACFED303C9151009BA3F7 /* SmokelessUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SmokelessUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AF6ACFD6303C914E009BA3F7 /* swift ui app */ = {
+		AF6ACFD6303C914E009BA3F7 /* Smokeless */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "swift ui app";
+			path = "Smokeless";
 			sourceTree = "<group>";
 		};
-		AF6ACFE6303C9151009BA3F7 /* swift ui appTests */ = {
+		AF6ACFE6303C9151009BA3F7 /* SmokelessTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "swift ui appTests";
+			path = "SmokelessTests";
 			sourceTree = "<group>";
 		};
-		AF6ACFF0303C9151009BA3F7 /* swift ui appUITests */ = {
+		AF6ACFF0303C9151009BA3F7 /* SmokelessUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "swift ui appUITests";
+			path = "SmokelessUITests";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,9 +75,9 @@
 		AF6ACFCB303C914E009BA3F7 = {
 			isa = PBXGroup;
 			children = (
-				AF6ACFD6303C914E009BA3F7 /* swift ui app */,
-				AF6ACFE6303C9151009BA3F7 /* swift ui appTests */,
-				AF6ACFF0303C9151009BA3F7 /* swift ui appUITests */,
+				AF6ACFD6303C914E009BA3F7 /* Smokeless */,
+				AF6ACFE6303C9151009BA3F7 /* SmokelessTests */,
+				AF6ACFF0303C9151009BA3F7 /* SmokelessUITests */,
 				AF6ACFD5303C914E009BA3F7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -85,9 +85,9 @@
 		AF6ACFD5303C914E009BA3F7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AF6ACFD4303C914E009BA3F7 /* swift ui app.app */,
-				AF6ACFE3303C9151009BA3F7 /* swift ui appTests.xctest */,
-				AF6ACFED303C9151009BA3F7 /* swift ui appUITests.xctest */,
+				AF6ACFD4303C914E009BA3F7 /* Smokeless.app */,
+				AF6ACFE3303C9151009BA3F7 /* SmokelessTests.xctest */,
+				AF6ACFED303C9151009BA3F7 /* SmokelessUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,9 +95,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AF6ACFD3303C914E009BA3F7 /* swift ui app */ = {
+		AF6ACFD3303C914E009BA3F7 /* Smokeless */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AF6ACFF7303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "swift ui app" */;
+			buildConfigurationList = AF6ACFF7303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "Smokeless" */;
 			buildPhases = (
 				AF6ACFD0303C914E009BA3F7 /* Sources */,
 				AF6ACFD1303C914E009BA3F7 /* Frameworks */,
@@ -108,18 +108,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				AF6ACFD6303C914E009BA3F7 /* swift ui app */,
+				AF6ACFD6303C914E009BA3F7 /* Smokeless */,
 			);
-			name = "swift ui app";
+			name = "Smokeless";
 			packageProductDependencies = (
 			);
-			productName = "swift ui app";
-			productReference = AF6ACFD4303C914E009BA3F7 /* swift ui app.app */;
+			productName = "Smokeless";
+			productReference = AF6ACFD4303C914E009BA3F7 /* Smokeless.app */;
 			productType = "com.apple.product-type.application";
 		};
-		AF6ACFE2303C9151009BA3F7 /* swift ui appTests */ = {
+		AF6ACFE2303C9151009BA3F7 /* SmokelessTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AF6ACFFA303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "swift ui appTests" */;
+			buildConfigurationList = AF6ACFFA303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "SmokelessTests" */;
 			buildPhases = (
 				AF6ACFDF303C9151009BA3F7 /* Sources */,
 				AF6ACFE0303C9151009BA3F7 /* Frameworks */,
@@ -131,18 +131,18 @@
 				AF6ACFE5303C9151009BA3F7 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				AF6ACFE6303C9151009BA3F7 /* swift ui appTests */,
+				AF6ACFE6303C9151009BA3F7 /* SmokelessTests */,
 			);
-			name = "swift ui appTests";
+			name = "SmokelessTests";
 			packageProductDependencies = (
 			);
-			productName = "swift ui appTests";
-			productReference = AF6ACFE3303C9151009BA3F7 /* swift ui appTests.xctest */;
+			productName = "SmokelessTests";
+			productReference = AF6ACFE3303C9151009BA3F7 /* SmokelessTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		AF6ACFEC303C9151009BA3F7 /* swift ui appUITests */ = {
+		AF6ACFEC303C9151009BA3F7 /* SmokelessUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AF6ACFFD303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "swift ui appUITests" */;
+			buildConfigurationList = AF6ACFFD303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "SmokelessUITests" */;
 			buildPhases = (
 				AF6ACFE9303C9151009BA3F7 /* Sources */,
 				AF6ACFEA303C9151009BA3F7 /* Frameworks */,
@@ -154,13 +154,13 @@
 				AF6ACFEF303C9151009BA3F7 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				AF6ACFF0303C9151009BA3F7 /* swift ui appUITests */,
+				AF6ACFF0303C9151009BA3F7 /* SmokelessUITests */,
 			);
-			name = "swift ui appUITests";
+			name = "SmokelessUITests";
 			packageProductDependencies = (
 			);
-			productName = "swift ui appUITests";
-			productReference = AF6ACFED303C9151009BA3F7 /* swift ui appUITests.xctest */;
+			productName = "SmokelessUITests";
+			productReference = AF6ACFED303C9151009BA3F7 /* SmokelessUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -186,7 +186,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AF6ACFCF303C914E009BA3F7 /* Build configuration list for PBXProject "swift ui app" */;
+			buildConfigurationList = AF6ACFCF303C914E009BA3F7 /* Build configuration list for PBXProject "Smokeless" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -200,9 +200,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AF6ACFD3303C914E009BA3F7 /* swift ui app */,
-				AF6ACFE2303C9151009BA3F7 /* swift ui appTests */,
-				AF6ACFEC303C9151009BA3F7 /* swift ui appUITests */,
+				AF6ACFD3303C914E009BA3F7 /* Smokeless */,
+				AF6ACFE2303C9151009BA3F7 /* SmokelessTests */,
+				AF6ACFEC303C9151009BA3F7 /* SmokelessUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -258,12 +258,12 @@
 /* Begin PBXTargetDependency section */
 		AF6ACFE5303C9151009BA3F7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AF6ACFD3303C914E009BA3F7 /* swift ui app */;
+			target = AF6ACFD3303C914E009BA3F7 /* Smokeless */;
 			targetProxy = AF6ACFE4303C9151009BA3F7 /* PBXContainerItemProxy */;
 		};
 		AF6ACFEF303C9151009BA3F7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AF6ACFD3303C914E009BA3F7 /* swift ui app */;
+			target = AF6ACFD3303C914E009BA3F7 /* Smokeless */;
 			targetProxy = AF6ACFEE303C9151009BA3F7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -398,6 +398,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Smokeless";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -408,23 +409,23 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "siwftui.swift-ui-app";
+				PRODUCT_BUNDLE_IDENTIFIER = com.barangocen.smokeless;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Debug;
@@ -442,6 +443,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Smokeless";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -452,23 +454,23 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "siwftui.swift-ui-app";
+				PRODUCT_BUNDLE_IDENTIFIER = com.barangocen.smokeless;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Release;
@@ -481,20 +483,20 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = L279NTSG4F;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "siwftui.swift-ui-appTests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.barangocen.smokeless.Tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/swift ui app.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/swift ui app";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Smokeless.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Smokeless";
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Debug;
@@ -507,20 +509,20 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = L279NTSG4F;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "siwftui.swift-ui-appTests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.barangocen.smokeless.Tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/swift ui app.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/swift ui app";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Smokeless.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Smokeless";
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Release;
@@ -532,20 +534,20 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = L279NTSG4F;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "siwftui.swift-ui-appUITests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.barangocen.smokeless.UITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_TARGET_NAME = "swift ui app";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = "Smokeless";
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Debug;
@@ -557,20 +559,20 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = L279NTSG4F;
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "siwftui.swift-ui-appUITests";
+				PRODUCT_BUNDLE_IDENTIFIER = com.barangocen.smokeless.UITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2,7";
-				TEST_TARGET_NAME = "swift ui app";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = "Smokeless";
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Release;
@@ -578,7 +580,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AF6ACFCF303C914E009BA3F7 /* Build configuration list for PBXProject "swift ui app" */ = {
+		AF6ACFCF303C914E009BA3F7 /* Build configuration list for PBXProject "Smokeless" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AF6ACFF5303C9151009BA3F7 /* Debug */,
@@ -587,7 +589,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AF6ACFF7303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "swift ui app" */ = {
+		AF6ACFF7303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "Smokeless" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AF6ACFF8303C9151009BA3F7 /* Debug */,
@@ -596,7 +598,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AF6ACFFA303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "swift ui appTests" */ = {
+		AF6ACFFA303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "SmokelessTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AF6ACFFB303C9151009BA3F7 /* Debug */,
@@ -605,7 +607,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AF6ACFFD303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "swift ui appUITests" */ = {
+		AF6ACFFD303C9151009BA3F7 /* Build configuration list for PBXNativeTarget "SmokelessUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AF6ACFFE303C9151009BA3F7 /* Debug */,

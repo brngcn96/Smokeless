@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+
+# Xcode - build output
+build/
+DerivedData/
+*.ipa
+*.dSYM
+*.dSYM.zip
+*.hmap
+
+# Xcode - per-user state
+# xcuserdata holds window layout, breakpoints and scheme selection. It is local
+# to one machine and changes on almost every launch, so it never belongs in the
+# repository. Shared schemes live in xcshareddata and are tracked.
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.perspectivev3
+*.mode1v3
+*.mode2v3
+*.pbxuser
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Local working files, deliberately not part of the project
+LEARNING.md
+Playground/
+Screenshots/

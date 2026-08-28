@@ -1,0 +1,245 @@
+//
+//  TodayView.swift
+//  Smokeless
+//
+
+import SwiftUI
+import SwiftData
+
+// MARK: - Sekme kökü
+
+/// "Bugün" sekmesinin navigasyon yığını.
+///
+/// Her sekmenin **kendi** `NavigationStack`'i var. UIKit'te her sekmeye ayrı bir
+/// `UINavigationController` vermeye karşılık geliyor: bir sekmede derine inip
+/// diğerine geçtiğinde geri döndüğünde bıraktığın yerde oluyorsun.
+struct TodayTab: View {
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        // Yol (`path`) router'da yaşıyor, view'da değil. Bu sayede navigasyon
+        // programatik olarak da sürülebiliyor — bildirimden gelip doğrudan bir
+        // ekranı açmak gibi (Faz 7).
+        @Bindable var router = router
+        NavigationStack(path: $router.todayPath) {
+            TodayView()
+                .navigationDestination(for: TodayRoute.self) { route in
+                    switch route {
+                    case .allMilestones:
+                        MilestonesView()
+                    }
+                }
+        }
+    }
+}
+
+// MARK: - Ana ekran
+
+struct TodayView: View {
+    @Environment(AppRouter.self) private var router
+    @Environment(\.modelContext) private var modelContext
+
+    /// Bırakma denemeleri, en yeniden eskiye.
+    @Query(sort: \QuitAttempt.startDate, order: .reverse)
+    private var attempts: [QuitAttempt]
+
+    @AppStorage(StorageKey.cigarettesPerDay) private var cigarettesPerDay = StorageDefault.cigarettesPerDay
+    @AppStorage(StorageKey.cigarettesPerPack) private var cigarettesPerPack = StorageDefault.cigarettesPerPack
+    @AppStorage(StorageKey.pricePerPack) private var pricePerPack = StorageDefault.pricePerPack
+
+    private var activeAttempt: QuitAttempt? {
+        attempts.first(where: \.isActive)
+    }
+
+    /// Hesap motoru her `body` turunda yeniden kuruluyor — sorun değil, `struct`
+    /// yaratmak neredeyse bedava ve böylece hep güncel ayarlarla çalışıyor.
+    private var calculator: QuitCalculator {
+        QuitCalculator(
+            quitDate: activeAttempt?.startDate ?? .now,
+            cigarettesPerDay: cigarettesPerDay,
+            cigarettesPerPack: cigarettesPerPack,
+            pricePerPack: pricePerPack
+        )
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                // Saniyede bir yenilenen tek parça: büyük sayaç.
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    counterCard(now: context.date)
+                }
+
+                // Dakikada bir yeterli: para ve sigara sayısı saniyede gözle
+                // görülür şekilde değişmiyor. Gereksiz yeniden çizim = pil tüketimi.
+                TimelineView(.everyMinute) { context in
+                    VStack(spacing: 16) {
+                        statsRow(now: context.date)
+                        milestonesCard(now: context.date)
+                    }
+                }
+
+                MotivationCard()
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        .navigationTitle("Bugün")
+        .background(Color(.systemGroupedBackground))
+        // Hiç deneme yoksa bir tane aç — sayacın başlayabilmesi için gerekli.
+        .task {
+            if activeAttempt == nil {
+                _ = QuitAttempt.activeOrNew(in: modelContext)
+            }
+        }
+    }
+
+    // MARK: - Parçalar
+
+    private func counterCard(now: Date) -> some View {
+        VStack(spacing: 6) {
+            Text("Smokeless")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Text(ElapsedFormatter.string(from: calculator.elapsed(at: now)))
+                .font(.system(size: 38, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                // Rakamlar değişirken sayaç efekti verir.
+                .contentTransition(.numericText())
+                .animation(.snappy, value: calculator.elapsed(at: now))
+
+            if let attempt = activeAttempt {
+                Text("Son sigara: \(attempt.startDate.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .background(.background, in: .rect(cornerRadius: 20))
+    }
+
+    private func statsRow(now: Date) -> some View {
+        HStack(spacing: 12) {
+            StatTile(
+                title: "Biriken",
+                value: calculator.moneySaved(at: now)
+                    .formatted(.currency(code: Locale.current.currency?.identifier ?? "TRY")),
+                systemImage: "turkishlirasign.circle.fill"
+            )
+            StatTile(
+                title: "İçilmeyen",
+                value: calculator.cigarettesAvoided(at: now).formatted(),
+                systemImage: "nosign"
+            )
+        }
+    }
+
+    private func milestonesCard(now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Kilometre taşları")
+                    .font(.headline)
+                Spacer()
+                // Rota ekleme burada: bir değeri yola ekliyoruz, SwiftUI
+                // `navigationDestination` eşleşmesini bulup ekranı kuruyor.
+                Button("Tümü") {
+                    router.show(TodayRoute.allMilestones)
+                }
+                .font(.subheadline)
+            }
+
+            if let next = calculator.nextMilestone(at: now) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Sıradaki: \(next.title)")
+                        .font(.subheadline.weight(.medium))
+                    ProgressView(value: calculator.progressToNextMilestone(at: now))
+                    Text(next.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.bottom, 4)
+            }
+
+            // Son geçilen üç taş, en yeniden eskiye.
+            ForEach(calculator.reachedMilestones(at: now).suffix(3).reversed()) { milestone in
+                MilestoneRow(milestone: milestone, isReached: true)
+            }
+        }
+        .padding(16)
+        .background(.background, in: .rect(cornerRadius: 20))
+    }
+}
+
+// MARK: - Alt ekran
+
+struct MilestonesView: View {
+    @Query(sort: \QuitAttempt.startDate, order: .reverse)
+    private var attempts: [QuitAttempt]
+
+    private var elapsed: TimeInterval {
+        guard let start = attempts.first(where: \.isActive)?.startDate else { return 0 }
+        return max(0, Date.now.timeIntervalSince(start))
+    }
+
+    var body: some View {
+        List(HealthMilestone.all) { milestone in
+            MilestoneRow(milestone: milestone, isReached: milestone.after <= elapsed)
+        }
+        .navigationTitle("Kilometre Taşları")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Parçalar
+
+private struct StatTile: View {
+    let title: LocalizedStringKey
+    let value: String
+    let systemImage: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: systemImage)
+                .foregroundStyle(.tint)
+            Text(value)
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(.background, in: .rect(cornerRadius: 20))
+    }
+}
+
+private struct MilestoneRow: View {
+    let milestone: HealthMilestone
+    let isReached: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: isReached ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(isReached ? .green : .secondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(milestone.title)
+                    .font(.subheadline.weight(.medium))
+                Text(milestone.detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+#Preview {
+    TodayTab()
+        .environment(AppRouter())
+        .modelContainer(SampleData.container)
+}

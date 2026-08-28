@@ -1,5 +1,5 @@
 //
-//  swift_ui_appUITests.swift
+//  SmokelessUITests.swift
 //  swift ui appUITests
 //
 //  Created by barangocen on 24.08.2026.
@@ -7,7 +7,7 @@
 
 import XCTest
 
-final class swift_ui_appUITests: XCTestCase {
+final class SmokelessUITests: XCTestCase {
 
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
