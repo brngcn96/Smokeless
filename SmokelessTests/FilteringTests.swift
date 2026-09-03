@@ -81,7 +81,7 @@ struct InsightsRangeTests {
 
     @Test("Her seçeneğin başlığı var", arguments: InsightsRange.allCases)
     func everyCaseHasTitle(range: InsightsRange) {
-        #expect(!range.title.isEmpty)
+        #expect(!String(localized: range.title).isEmpty)
     }
 }
 
@@ -136,6 +136,6 @@ struct JournalFilterTests {
 
     @Test("Her seçeneğin başlığı var", arguments: JournalFilter.allCases)
     func everyCaseHasTitle(filter: JournalFilter) {
-        #expect(!filter.title.isEmpty)
+        #expect(!String(localized: filter.title).isEmpty)
     }
 }

@@ -99,11 +99,31 @@ struct TodayView: View {
 
     private func counterCard(now: Date) -> some View {
         VStack(spacing: 6) {
-            Text("Smokeless")
+            // `verbatim:` — marka adı çevrilmez. Literal bıraksaydık String Catalog
+            // bunu çevrilecek bir metin sanıp listeye alırdı ve bir çevirmen
+            // günün birinde "Dumansız" yazardı. Kasıtlı olarak dışarıda tutuyoruz.
+            Text(verbatim: "Smokeless")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            Text(ElapsedFormatter.string(from: calculator.elapsed(at: now)))
+            // Faz 7'ye kadar burada elle yazılmış bir `ElapsedFormatter` vardı: proje
+            // yalnızca `en` bildiği için sistem biçimlendirmesi "12 days" üretiyordu.
+            // `tr` desteklenen dil olunca o 40 satır gereksizleşti ve silindi.
+            //
+            // `maximumUnitCount: 2` → "12 gün 4 saat"; birimlerin adı, sırası ve
+            // sıfır olanların gizlenmesi artık Foundation'ın işi.
+            //
+            // `Text`'e `String` veriyoruz, `LocalizedStringKey` değil — metin zaten
+            // biçimlendirici tarafından yerelleştirilmiş halde geliyor.
+            Text(
+                Duration.seconds(calculator.elapsed(at: now)).formatted(
+                    .units(
+                        allowed: [.days, .hours, .minutes, .seconds],
+                        width: .wide,
+                        maximumUnitCount: 2
+                    )
+                )
+            )
                 .font(.system(size: 38, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 // Rakamlar değişirken sayaç efekti verir.
@@ -153,7 +173,12 @@ struct TodayView: View {
 
             if let next = calculator.nextMilestone(at: now) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Sıradaki: \(next.title)")
+                    // `String(localized:)` ile önce çözüyoruz. Doğrudan
+                    // `\(next.title)` yazmak `LocalizedStringResource`'u
+                    // `LocalizedStringKey` içine gömmeye çalışır; çözülmüş metni
+                    // `%@` olarak geçirmek hem derlenir hem katalogda tek anahtar
+                    // bırakır: "Sıradaki: %@".
+                    Text("Sıradaki: \(String(localized: next.title))")
                         .font(.subheadline.weight(.medium))
                     ProgressView(value: calculator.progressToNextMilestone(at: now))
                     Text(next.detail)

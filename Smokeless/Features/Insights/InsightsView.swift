@@ -125,7 +125,12 @@ struct InsightsView: View {
     }
 
     // MARK: - Haftalık grafik
-
+    /// Seri kimliği **ve** efsane etiketi olarak iki yerde kullanılıyor; ikisinin
+    /// aynı metin olması şart, yoksa `chartForegroundStyleScale` eşleşmesi kopar.
+    /// Bu yüzden tek yerde çözüp paylaşıyoruz.
+    private var resistedLabel: String { String(localized: "Direndim") }
+    private var smokedLabel: String { String(localized: "İçtim") }
+    
     /// Zaman içindeki değişim → **çubuk grafik**. Gün sayıları ayrık değerler,
     /// çizgi grafiği araya süreklilik uydururdu.
     private var weeklyChartCard: some View {
@@ -135,21 +140,21 @@ struct InsightsView: View {
                     x: .value("Gün", tally.day, unit: .day),
                     y: .value("Sayı", tally.resisted)
                 )
-                .foregroundStyle(by: .value("Sonuç", "Direndim"))
+                .foregroundStyle(by: .value("Sonuç", resistedLabel))
                 .cornerRadius(4)
 
                 BarMark(
                     x: .value("Gün", tally.day, unit: .day),
                     y: .value("Sayı", tally.smoked)
                 )
-                .foregroundStyle(by: .value("Sonuç", "İçtim"))
+                .foregroundStyle(by: .value("Sonuç", smokedLabel))
                 .cornerRadius(4)
             }
             // Renk körlüğü: yeşil/turuncu ikilisi deuteranopi ve protanopide
             // birbirine yakın düşüyor. Teal/turuncu her tipte ayırt edilebiliyor.
             .chartForegroundStyleScale([
-                "Direndim": Color.teal,
-                "İçtim": Color.orange
+                resistedLabel: Color.teal,
+                smokedLabel: Color.orange
             ])
             .chartXAxis {
                 AxisMarks(values: .stride(by: .day)) { value in
@@ -177,7 +182,10 @@ struct InsightsView: View {
             Chart(triggerTallies) { tally in
                 BarMark(
                     x: .value("Sayı", tally.count),
-                    y: .value("Tetikleyici", tally.trigger.title)
+                    // `String(localized:)` şart: `PlottableValue.value` `Plottable`
+                    // istiyor, `LocalizedStringResource` o protokole uymuyor.
+                    // Çözümü view katmanında yapıyoruz — dili okumanın doğru yeri burası.
+                    y: .value("Tetikleyici", String(localized: tally.trigger.title))
                 )
                 .foregroundStyle(Color.accentColor)
                 .cornerRadius(4)
@@ -189,7 +197,7 @@ struct InsightsView: View {
             }
             // Y ekseninin sırasını biz veriyoruz; yoksa Charts alfabetik sıralar
             // ve "en sıktan aza" düzeni bozulur.
-            .chartYScale(domain: triggerTallies.map(\.trigger.title))
+            .chartYScale(domain: triggerTallies.map { String(localized: $0.trigger.title) })
             .chartXAxis(.hidden)
             .chartYAxis {
                 AxisMarks(preset: .aligned, position: .leading) {

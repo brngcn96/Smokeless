@@ -84,13 +84,17 @@ struct SettingsView: View {
     private var habitSection: some View {
         Section {
             Stepper(value: $cigarettesPerDay, in: 1...80) {
-                LabeledContent("Günde", value: "\(cigarettesPerDay) sigara")
+                LabeledContent("Günde") {
+                    Text("\(cigarettesPerDay) sigara")
+                }
             }
 
             Stepper(value: $cigarettesPerPack, in: 1...50) {
-                LabeledContent("Pakette", value: "\(cigarettesPerPack) sigara")
+                LabeledContent("Pakette") {
+                    Text("\(cigarettesPerPack) sigara")
+                }
             }
-
+            
             LabeledContent("Paket fiyatı") {
                 TextField(
                     "Paket fiyatı",
@@ -131,7 +135,7 @@ struct SettingsView: View {
         } header: {
             Text("Hatırlatıcı")
         } footer: {
-            Text("Bildirimler Faz 7'de devreye girecek; şimdilik yalnızca tercih kaydediliyor.")
+            Text("Bildirimler henüz devrede değil; şimdilik yalnızca tercih kaydediliyor.")
         }
     }
 
@@ -142,7 +146,7 @@ struct SettingsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .center)
         } footer: {
-            Text("Smokeless \(appVersion)")
+            Text(verbatim: "Smokeless \(appVersion)")
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .confirmationDialog(
@@ -169,7 +173,7 @@ struct SettingsView: View {
             }
 
             if let summary {
-                LabeledContent("Kayıt", value: "\(summary.total)")
+                LabeledContent("Kayıt", value: summary.total.formatted())
                 LabeledContent("Direnme", value: summary.resistanceRate.formatted(.percent.precision(.fractionLength(0))))
                 LabeledContent("Ort. şiddet", value: summary.averageIntensity.formatted(.number.precision(.fractionLength(1))))
             }

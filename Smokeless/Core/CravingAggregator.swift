@@ -88,10 +88,16 @@ nonisolated enum CravingAggregator {
         return counts
             .map { TriggerTally(trigger: $0.key, count: $0.value) }
             .sorted { lhs, rhs in
-                // Eşitlikte alfabetik — sıralama her çizimde aynı kalsın diye.
+                // Eşitlikte `rawValue`'ya göre — sıralama her çizimde aynı kalsın diye.
                 // Kararsız sıralama grafikte çubukların yer değiştirmesine yol açardı.
+                //
+                // Eskiden `title`'a bakıyordu; `title` `LocalizedStringResource` olunca
+                // hem derlenmez oldu (`Comparable` değil) hem de zaten yanlıştı:
+                // bu katman `nonisolated` ve saf, `now`'ı nasıl dışarıdan alıyorsa dili
+                // de okumamalı. Görünen metne göre sıralamak sonucu cihazın diline
+                // bağlardı. `rawValue` dilden bağımsız ve kararlı.
                 lhs.count == rhs.count
-                    ? lhs.trigger.title < rhs.trigger.title
+                    ? lhs.trigger.rawValue < rhs.trigger.rawValue
                     : lhs.count > rhs.count
             }
     }

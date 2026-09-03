@@ -129,8 +129,17 @@ struct JournalEntryView: View {
                 Form {
                     Section("İstek") {
                         LabeledContent("Şiddet", value: "\(log.intensity) / 10")
-                        LabeledContent("Tetikleyici", value: log.trigger.title)
-                        LabeledContent("Sonuç", value: log.resisted ? "Direndim" : "İçtim")
+                        LabeledContent("Tetikleyici") {
+                            Text(log.trigger.title)
+                        }
+
+                        // İki ayrı `Text`, tek satırlık üçlü operatör değil: literaller
+                        // ancak `LocalizedStringKey` konumunda göründüğünde kataloğa
+                        // toplanıyor. `value:` parametresi `StringProtocol` aldığı için
+                        // eski hâli derleniyor ama hiç çevrilmiyordu.
+                        LabeledContent("Sonuç") {
+                            if log.resisted { Text("Direndim") } else { Text("İçtim") }
+                        }
                     }
 
                     Section("Zaman") {

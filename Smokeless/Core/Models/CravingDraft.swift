@@ -60,7 +60,7 @@ nonisolated enum CravingDraftError: Error, Equatable {
     case intensityOutOfRange(Int)
     case noteTooLong(Int)
 
-    var message: String {
+    var message: LocalizedStringResource {
         switch self {
         case .intensityOutOfRange(let value):
             "Şiddet 1 ile 10 arasında olmalı (girilen: \(value))."

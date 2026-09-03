@@ -29,7 +29,7 @@ nonisolated enum QuoteServiceError: Error, Equatable {
     case cancelled
     case unknown
 
-    var message: String {
+    var message: LocalizedStringResource {
         switch self {
         case .offline: "İnternet bağlantısı yok."
         case .tlsFailure: "Güvenli bağlantı kurulamadı. Kurumsal ağ, VPN veya güvenlik duvarı araya giriyor olabilir."

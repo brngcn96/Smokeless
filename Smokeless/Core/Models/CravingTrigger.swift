@@ -29,7 +29,7 @@ nonisolated enum CravingTrigger: String, Codable, CaseIterable, Identifiable, Se
 
     var id: Self { self }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .coffee: "Kahve"
         case .stress: "Stres"

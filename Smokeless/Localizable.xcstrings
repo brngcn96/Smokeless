@@ -1,0 +1,337 @@
+{
+  "sourceLanguage" : "tr",
+  "strings" : {
+    "— %@" : {
+
+    },
+    "%lld" : {
+
+    },
+    "%lld / 10" : {
+
+    },
+    "%lld sigara" : {
+
+    },
+    "1 ay" : {
+
+    },
+    "1 yıl" : {
+
+    },
+    "2 hafta" : {
+
+    },
+    "3 ay" : {
+
+    },
+    "3 gün" : {
+
+    },
+    "5 yıl" : {
+
+    },
+    "7 gün" : {
+
+    },
+    "8 saat" : {
+
+    },
+    "10 yıl" : {
+
+    },
+    "20 dakika" : {
+
+    },
+    "24 saat" : {
+
+    },
+    "30 gün" : {
+
+    },
+    "48 saat" : {
+
+    },
+    "Akciğer fonksiyonu belirgin şekilde artar" : {
+
+    },
+    "Akciğer kanseri riski yarıya iner" : {
+
+    },
+    "Alışkanlığın" : {
+
+    },
+    "Alkol" : {
+
+    },
+    "Aralık" : {
+
+    },
+    "Ayarlar" : {
+
+    },
+    "Aylık" : {
+
+    },
+    "Bildirimler henüz devrede değil; şimdilik yalnızca tercih kaydediliyor." : {
+
+    },
+    "Bilinmeyen bir hata oluştu." : {
+
+    },
+    "Biriken" : {
+
+    },
+    "Bırakma" : {
+
+    },
+    "Bırakma zamanı" : {
+
+    },
+    "Bıraktığın gündeki tüketimini gir — hesaplamalar buna dayanıyor." : {
+
+    },
+    "Bu filtreye uyan kayıt bulunamadı." : {
+
+    },
+    "Bu kayıt silinmiş olabilir." : {
+
+    },
+    "Bugün" : {
+
+    },
+    "Can sıkıntısı" : {
+
+    },
+    "Diğer" : {
+
+    },
+    "Direndim" : {
+
+    },
+    "Direnme" : {
+
+    },
+    "Dolaşım ve akciğer kapasitesi düzelir" : {
+
+    },
+    "En sık görülenden aza" : {
+
+    },
+    "Felç riski içmeyen seviyesine yaklaşır" : {
+
+    },
+    "Filtre" : {
+
+    },
+    "Gün" : {
+
+    },
+    "Günde" : {
+
+    },
+    "Günlük" : {
+
+    },
+    "Günlük hatırlatıcı" : {
+
+    },
+    "Günlük istek sayısı" : {
+
+    },
+    "Günün sözü" : {
+
+    },
+    "Güvenli bağlantı kurulamadı. Kurumsal ağ, VPN veya güvenlik duvarı araya giriyor olabilir." : {
+
+    },
+    "Hatırlatıcı" : {
+
+    },
+    "Henüz veri yok" : {
+
+    },
+    "İçilmeyen" : {
+
+    },
+    "İçtim" : {
+
+    },
+    "İnternet bağlantısı yok." : {
+
+    },
+    "İstatistik" : {
+
+    },
+    "İstek" : {
+
+    },
+    "İstek geldi" : {
+
+    },
+    "İstek iptal edildi." : {
+
+    },
+    "İstek kaydettikçe burada grafikler oluşacak." : {
+
+    },
+    "İstek Kaydı" : {
+
+    },
+    "İstersen birkaç kelime…" : {
+
+    },
+    "Kahve" : {
+
+    },
+    "Kalp hastalığı riski yarıya iner" : {
+
+    },
+    "Kalp krizi riski düşmeye başlar" : {
+
+    },
+    "Kandaki karbonmonoksit yarıya iner" : {
+
+    },
+    "Kaydet" : {
+
+    },
+    "Kayıt bulunamadı" : {
+
+    },
+    "Kayıt yok" : {
+
+    },
+    "Kazancın" : {
+
+    },
+    "Kilometre taşları" : {
+
+    },
+    "Kilometre Taşları" : {
+
+    },
+    "Nabız ve tansiyon normale döner" : {
+
+    },
+    "Ne kadar güçlü?" : {
+
+    },
+    "Ne tetikledi?" : {
+
+    },
+    "Nikotin vücuttan tamamen atılır" : {
+
+    },
+    "Not" : {
+
+    },
+    "Not en fazla %lld karakter olabilir (şu an %lld)." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Not en fazla %1$lld karakter olabilir (şu an %2$lld)."
+          }
+        }
+      }
+    },
+    "Öksürük ve nefes darlığı azalır" : {
+
+    },
+    "Ort. şiddet" : {
+
+    },
+    "Paket fiyatı" : {
+
+    },
+    "Pakette" : {
+
+    },
+    "Saat" : {
+
+    },
+    "Sayaç bu andan itibaren işliyor. Geçmiş bir tarih seçebilirsin." : {
+
+    },
+    "Sayı" : {
+
+    },
+    "Şiddet" : {
+
+    },
+    "Şiddet 1 ile 10 arasında olmalı (girilen: %lld)." : {
+
+    },
+    "Sıfırla" : {
+
+    },
+    "Sıradaki: %@" : {
+
+    },
+    "Son 7 gün" : {
+
+    },
+    "Son sigara: %@" : {
+
+    },
+    "Sonuç" : {
+
+    },
+    "Sosyal ortam" : {
+
+    },
+    "Stres" : {
+
+    },
+    "Sunucu yanıt vermedi (%lld)." : {
+
+    },
+    "Tarih" : {
+
+    },
+    "Tat ve koku duyusu keskinleşir" : {
+
+    },
+    "Tekrar dene" : {
+
+    },
+    "Tetikleyici" : {
+
+    },
+    "Tetikleyiciler" : {
+
+    },
+    "Toplam" : {
+
+    },
+    "Tüm ayarlar varsayılana dönecek." : {
+
+    },
+    "Tüm ayarları sıfırla" : {
+
+    },
+    "Tümü" : {
+
+    },
+    "Vazgeç" : {
+
+    },
+    "Yanıt beklenen biçimde değil." : {
+
+    },
+    "Yemek sonrası" : {
+
+    },
+    "Yıllık" : {
+
+    },
+    "Yükleniyor…" : {
+
+    },
+    "Zaman" : {
+
+    }
+  },
+  "version" : "1.0"
+}

@@ -187,9 +187,10 @@
 				};
 			};
 			buildConfigurationList = AF6ACFCF303C914E009BA3F7 /* Build configuration list for PBXProject "Smokeless" */;
-			developmentRegion = en;
+			developmentRegion = tr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				tr,
 				en,
 				Base,
 			);

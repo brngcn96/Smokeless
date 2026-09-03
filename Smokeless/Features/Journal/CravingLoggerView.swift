@@ -14,7 +14,7 @@ struct CravingLoggerView: View {
     /// Form durumu tek bir `struct`'ta. Alan başına ayrı `@State` yazmak yerine
     /// taslağı bütün olarak tutmak, doğrulamayı ve testi tek yerde topluyor.
     @State private var draft = CravingDraft()
-    @State private var errorMessage: String?
+    @State private var errorMessage: LocalizedStringResource?
 
     var body: some View {
         NavigationStack {
@@ -26,9 +26,13 @@ struct CravingLoggerView: View {
 
                 if let errorMessage {
                     Section {
-                        Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red)
-                            .font(.footnote)
+                        Label {
+                            Text(errorMessage)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                        }
+                        .foregroundStyle(.red)
+                        .font(.footnote)
                     }
                 }
             }
@@ -82,8 +86,12 @@ struct CravingLoggerView: View {
         Section("Ne tetikledi?") {
             Picker("Tetikleyici", selection: $draft.trigger) {
                 ForEach(CravingTrigger.allCases) { trigger in
-                    Label(trigger.title, systemImage: trigger.systemImage)
-                        .tag(trigger)
+                    Label {
+                        Text(trigger.title)
+                    } icon: {
+                        Image(systemName: trigger.systemImage)
+                    }
+                    .tag(trigger)
                 }
             }
         }

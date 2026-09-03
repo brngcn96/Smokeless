@@ -1,8 +1,6 @@
 //
 //  InsightsRange.swift
-//  swift ui app
-//
-//  Created by barangocen on 27.08.2026.
+//  Smokeless
 //
 
 import Foundation
@@ -15,7 +13,7 @@ nonisolated enum InsightsRange: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: String {
+    var title: LocalizedStringResource {
         switch self {
         case .week: "7 gün"
         case .month: "30 gün"

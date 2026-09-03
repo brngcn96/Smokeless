@@ -295,7 +295,11 @@ struct QuitCalculatorTests {
         let midpoint = 20.0 * 60 + (8 * 3_600 - 20 * 60) / 2
         let now = quitDate.addingTimeInterval(midpoint)
 
-        #expect(calc.nextMilestone(at: now)?.title == "8 saat")
+        // Başlık yerine `id` ile doğruluyoruz: `title` artık `LocalizedStringResource`,
+        // yani çevrilebilir bir metin. Test çevirinin metnine bağlanırsa İngilizce
+        // dil eklendiği gün kırmızıya döner. Testin iddiası "hangi taş sırada",
+        // "o taşın Türkçe adı ne" değil.
+        #expect(calc.nextMilestone(at: now)?.id == 1)
         #expect(abs(calc.progressToNextMilestone(at: now) - 0.5) < 0.001)
     }
 
@@ -308,22 +312,15 @@ struct QuitCalculatorTests {
     }
 }
 
-@Suite("ElapsedFormatter")
-struct ElapsedFormatterTests {
-    @Test(
-        "En anlamlı iki birimi gösteriyor",
-        arguments: [
-            (TimeInterval(0), "0 saniye"),
-            (TimeInterval(45), "45 saniye"),
-            (TimeInterval(3_600 + 120), "1 saat 2 dakika"),
-            (TimeInterval(12 * 86_400 + 4 * 3_600), "12 gün 4 saat"),
-            (TimeInterval(2 * 86_400), "2 gün")
-        ]
-    )
-    func formatsCorrectly(interval: TimeInterval, expected: String) {
-        #expect(ElapsedFormatter.string(from: interval) == expected)
-    }
-}
+// `ElapsedFormatterTests` buradaydı. Faz 7'de `ElapsedFormatter` silinip yerini
+// `Duration.formatted(.units(...))` alınca testleri de silindi.
+//
+// Yerine yenisini yazmadık, çünkü test edilecek bir şey kalmadı: biçimlendirmeyi
+// artık Foundation yapıyor. "12 gün 4 saat" çıktısını doğrulasaydık **standart
+// kütüphaneyi** test etmiş olurduk — üstelik metin bölge verisine bağlı olduğu için
+// iOS sürümü değiştiğinde sebepsiz kırmızıya dönebilirdi.
+//
+// Kural: sildiğin kodun testini de sil. Kendi mantığını test et, sistemin mantığını değil.
 
 // MARK: - Form doğrulama (typed throws)
 
@@ -590,7 +587,7 @@ struct MotivationStoreTests {
         ]
     )
     func everyErrorHasMessage(error: QuoteServiceError) {
-        #expect(!error.message.isEmpty)
+        #expect(!String(localized: error.message).isEmpty)
     }
 }
 

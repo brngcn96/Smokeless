@@ -95,10 +95,21 @@ nonisolated struct QuitCalculator: Sendable, Equatable {
 /// Veritabanında saklamanın anlamı yok.
 nonisolated struct HealthMilestone: Identifiable, Hashable, Sendable {
     let id: Int
-    let title: String
-    let detail: String
+    /// `String` değil `LocalizedStringResource`: bu metinler ekranda görünüyor ama
+    /// tip `String` olsaydı `Text(milestone.title)` çağrısı **sessizce**
+    /// yerelleştirilmezdi — `Text` ancak literal aldığında `LocalizedStringKey`'e
+    /// gider, değişken aldığında metni olduğu gibi basar. Model katmanındaki
+    /// görünür metinlerin doğru tipi budur; String Catalog bu literalleri de topluyor.
+    let title: LocalizedStringResource
+    let detail: LocalizedStringResource
     /// Bırakma anından itibaren kaç saniye sonra gerçekleşiyor.
     let after: TimeInterval
+
+    // Eşitlik ve hash **yalnızca `id` üzerinden**. Sentezlenmiş hâli bırakırsak
+    // karşılaştırma çevrilmiş metne bakar; aynı kilometre taşı cihazın diline göre
+    // farklı hash üretir. Kimlik dilden bağımsız olmalı.
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
     static let all: [HealthMilestone] = [
         .init(id: 0, title: "20 dakika", detail: "Nabız ve tansiyon normale döner", after: 20 * 60),
@@ -113,40 +124,4 @@ nonisolated struct HealthMilestone: Identifiable, Hashable, Sendable {
         .init(id: 9, title: "5 yıl", detail: "Felç riski içmeyen seviyesine yaklaşır", after: 5 * 365 * 86_400),
         .init(id: 10, title: "10 yıl", detail: "Akciğer kanseri riski yarıya iner", after: 10 * 365 * 86_400)
     ]
-}
-
-// MARK: - Süre biçimlendirme
-
-/// Geçen süreyi okunur metne çeviren yardımcı.
-///
-/// Neden `Duration.formatted(.units(...))` kullanmıyoruz: o API uygulamanın diline
-/// göre üretiyor ve projede henüz Türkçe yerelleştirme yok — "12 days" yazardı.
-/// Arayüzün geri kalanı Türkçe olduğu için tutarlılık adına elle yazıyoruz.
-/// **Faz 6'da String Catalog gelince buranın yerini sistem biçimlendirmesi alacak.**
-nonisolated enum ElapsedFormatter {
-
-    /// En anlamlı iki birimi gösterir: "12 gün 4 saat", "3 saat 20 dakika", "45 saniye".
-    static func string(from interval: TimeInterval) -> String {
-        let total = Int(max(0, interval))
-
-        let days = total / 86_400
-        let hours = (total % 86_400) / 3_600
-        let minutes = (total % 3_600) / 60
-        let seconds = total % 60
-
-        let parts: [(value: Int, unit: String)] = [
-            (days, "gün"), (hours, "saat"), (minutes, "dakika"), (seconds, "saniye")
-        ]
-
-        // İlk sıfır olmayan birimden başlayıp en fazla iki birim al.
-        guard let start = parts.firstIndex(where: { $0.value > 0 }) else {
-            return "0 saniye"
-        }
-
-        return parts[start...]
-            .prefix(2)
-            .filter { $0.value > 0 }
-            .map { "\($0.value) \($0.unit)" }
-            .joined(separator: " ")
-    }
 }
