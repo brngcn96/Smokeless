@@ -124,7 +124,19 @@ struct TodayView: View {
                     )
                 )
             )
-                .font(.system(size: 38, weight: .bold, design: .rounded))
+                // ⚠️ Burada `.system(size: 38, ...)` vardı — **sabit punto**.
+                // Dynamic Type'ı sonuna kadar açınca üstündeki "Smokeless" etiketi
+                // (`.subheadline`, ölçeklenen) sayaçtan daha büyük görünüyordu:
+                // ekranın en önemli sayısı ölçeklenmeyen tek metindi, hiyerarşi
+                // tersine dönüyordu.
+                //
+                // Metin stili tabanlı font (`.largeTitle`) kullanıcı ayarıyla
+                // ölçekleniyor; `minimumScaleFactor` ise çok büyük puntolarda
+                // satır kaydırmak yerine küçültüyor — "12 gün 6 saat" tek satırda
+                // kalmalı, ikiye bölünürse sayaç olmaktan çıkıyor.
+                .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .monospacedDigit()
                 // Rakamlar değişirken sayaç efekti verir.
                 .contentTransition(.numericText())
@@ -141,20 +153,32 @@ struct TodayView: View {
         .background(.background, in: .rect(cornerRadius: 20))
     }
 
+    /// İki kutu: geniş yazıda yan yana sığmıyorsa alt alta geçiyor.
+    ///
+    /// `ViewThatFits` verdiğin seçenekleri sırayla dener ve **sığan ilkini** çizer.
+    /// Elle `@Environment(\.dynamicTypeSize)` okuyup eşik koymaktan iyisi: eşik
+    /// cihaza, dile ve içeriğin uzunluğuna göre değişir — "₺918,75" ile "₺75,00"
+    /// aynı puntoda farklı yer kaplıyor. Kararı ölçüme bırakıyoruz.
     private func statsRow(now: Date) -> some View {
-        HStack(spacing: 12) {
-            StatTile(
-                title: "Biriken",
-                value: calculator.moneySaved(at: now)
-                    .formatted(.currency(code: Locale.current.currency?.identifier ?? "TRY")),
-                systemImage: "turkishlirasign.circle.fill"
-            )
-            StatTile(
-                title: "İçilmeyen",
-                value: calculator.cigarettesAvoided(at: now).formatted(),
-                systemImage: "nosign"
-            )
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { statTiles(now: now) }
+            VStack(spacing: 12) { statTiles(now: now) }
         }
+    }
+
+    @ViewBuilder
+    private func statTiles(now: Date) -> some View {
+        StatTile(
+            title: "Biriken",
+            value: calculator.moneySaved(at: now)
+                .formatted(.currency(code: Locale.current.currency?.identifier ?? "TRY")),
+            systemImage: "turkishlirasign.circle.fill"
+        )
+        StatTile(
+            title: "İçilmeyen",
+            value: calculator.cigarettesAvoided(at: now).formatted(),
+            systemImage: "nosign"
+        )
     }
 
     private func milestonesCard(now: Date) -> some View {
@@ -233,13 +257,21 @@ private struct StatTile: View {
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                // "₺918,75" büyük puntoda kutuya sığmayıp ikiye bölünüyordu.
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                // Etiket "İçilmey/en" diye kırpılıyordu; kırpmak yerine sarsın.
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(.background, in: .rect(cornerRadius: 20))
+        // VoiceOver için ikon + sayı + etiket üç ayrı öğe olarak okunuyordu.
+        // `.combine` bunları tek öğede toplar: "Biriken, 918,75 ₺".
+        .accessibilityElement(children: .combine)
     }
 }
 

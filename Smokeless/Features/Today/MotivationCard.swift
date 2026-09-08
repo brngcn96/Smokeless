@@ -87,9 +87,9 @@ struct MotivationCard: View {
 /// Preview'lar için sahte servis — ağa çıkmadan her durumu gösterebiliyoruz.
 /// Protokol kullanmanın somut faydası bu.
 nonisolated struct PreviewQuoteService: QuoteService {
-    let result: Result<Quote, QuoteServiceError>
+    let result: Result<Quote, NetworkError>
 
-    func randomQuote() async throws(QuoteServiceError) -> Quote {
+    func randomQuote() async throws(NetworkError) -> Quote {
         switch result {
         case .success(let quote): quote
         case .failure(let error): throw error

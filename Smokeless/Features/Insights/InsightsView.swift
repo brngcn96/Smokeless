@@ -103,7 +103,17 @@ struct InsightsView: View {
     /// Bunlar grafik değil, **tek sayı**. Bir oranı çizmek yerine yazmak daha okunur —
     /// her veri parçası grafik olmak zorunda değil.
     private var summaryRow: some View {
-        HStack(spacing: 12) {
+        // Üç kutu yan yana: dar ekranda veya büyük yazıda sığmıyor.
+        // `TodayView`'daki `statsRow` ile aynı çözüm.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { summaryTiles }
+            VStack(spacing: 12) { summaryTiles }
+        }
+    }
+
+    @ViewBuilder
+    private var summaryTiles: some View {
+        Group {
             SummaryTile(
                 title: "Direnme",
                 value: CravingAggregator.resistanceRate(of: points)
@@ -223,13 +233,17 @@ private struct SummaryTile: View {
             Text(value)
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(.background, in: .rect(cornerRadius: 20))
+        .accessibilityElement(children: .combine)
     }
 }
 

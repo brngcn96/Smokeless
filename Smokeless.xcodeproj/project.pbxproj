@@ -12,37 +12,37 @@
 			containerPortal = AF6ACFCC303C914E009BA3F7 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AF6ACFD3303C914E009BA3F7;
-			remoteInfo = "Smokeless";
+			remoteInfo = Smokeless;
 		};
 		AF6ACFEE303C9151009BA3F7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AF6ACFCC303C914E009BA3F7 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AF6ACFD3303C914E009BA3F7;
-			remoteInfo = "Smokeless";
+			remoteInfo = Smokeless;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		AF6ACFD4303C914E009BA3F7 /* Smokeless.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Smokeless.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		AF6ACFE3303C9151009BA3F7 /* SmokelessTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SmokelessTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		AF6ACFED303C9151009BA3F7 /* SmokelessUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "SmokelessUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF6ACFD4303C914E009BA3F7 /* Smokeless.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Smokeless.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF6ACFE3303C9151009BA3F7 /* SmokelessTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SmokelessTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AF6ACFED303C9151009BA3F7 /* SmokelessUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SmokelessUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		AF6ACFD6303C914E009BA3F7 /* Smokeless */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "Smokeless";
+			path = Smokeless;
 			sourceTree = "<group>";
 		};
 		AF6ACFE6303C9151009BA3F7 /* SmokelessTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "SmokelessTests";
+			path = SmokelessTests;
 			sourceTree = "<group>";
 		};
 		AF6ACFF0303C9151009BA3F7 /* SmokelessUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = "SmokelessUITests";
+			path = SmokelessUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -110,10 +110,10 @@
 			fileSystemSynchronizedGroups = (
 				AF6ACFD6303C914E009BA3F7 /* Smokeless */,
 			);
-			name = "Smokeless";
+			name = Smokeless;
 			packageProductDependencies = (
 			);
-			productName = "Smokeless";
+			productName = Smokeless;
 			productReference = AF6ACFD4303C914E009BA3F7 /* Smokeless.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -133,10 +133,10 @@
 			fileSystemSynchronizedGroups = (
 				AF6ACFE6303C9151009BA3F7 /* SmokelessTests */,
 			);
-			name = "SmokelessTests";
+			name = SmokelessTests;
 			packageProductDependencies = (
 			);
-			productName = "SmokelessTests";
+			productName = SmokelessTests;
 			productReference = AF6ACFE3303C9151009BA3F7 /* SmokelessTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
@@ -156,10 +156,10 @@
 			fileSystemSynchronizedGroups = (
 				AF6ACFF0303C9151009BA3F7 /* SmokelessUITests */,
 			);
-			name = "SmokelessUITests";
+			name = SmokelessUITests;
 			packageProductDependencies = (
 			);
-			productName = "SmokelessUITests";
+			productName = SmokelessUITests;
 			productReference = AF6ACFED303C9151009BA3F7 /* SmokelessUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
@@ -399,7 +399,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Smokeless";
+				INFOPLIST_KEY_CFBundleDisplayName = Smokeless;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -444,7 +444,7 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Smokeless";
+				INFOPLIST_KEY_CFBundleDisplayName = Smokeless;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -548,7 +548,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = "Smokeless";
+				TEST_TARGET_NAME = Smokeless;
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Debug;
@@ -573,7 +573,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
-				TEST_TARGET_NAME = "Smokeless";
+				TEST_TARGET_NAME = Smokeless;
 				XROS_DEPLOYMENT_TARGET = 26.4;
 			};
 			name = Release;

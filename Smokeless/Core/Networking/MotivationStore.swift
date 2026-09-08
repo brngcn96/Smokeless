@@ -22,7 +22,7 @@ final class MotivationStore {
         case idle
         case loading
         case loaded(Quote)
-        case failed(QuoteServiceError)
+        case failed(NetworkError)
     }
 
     private(set) var state: State = .idle
@@ -70,7 +70,7 @@ final class MotivationStore {
             cache(quote, on: now)
             state = .loaded(quote)
         } catch {
-            // Typed throws: `error` doğrudan `QuoteServiceError`, cast yok.
+            // Typed throws: `error` doğrudan `NetworkError`, cast yok.
             //
             // İptal edilmiş bir isteği hata olarak göstermiyoruz — kullanıcı
             // ekrandan çıktığı için iptal olmuştur, ekranda kırmızı yazı görmemeli.

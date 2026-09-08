@@ -501,7 +501,7 @@ struct CravingAggregatorTests {
 actor CountingQuoteService: QuoteService {
     private(set) var callCount = 0
 
-    func randomQuote() async throws(QuoteServiceError) -> Quote {
+    func randomQuote() async throws(NetworkError) -> Quote {
         callCount += 1
         return Quote(id: 1, text: "Test sözü", author: "Test")
     }
@@ -578,7 +578,8 @@ struct MotivationStoreTests {
     @Test(
         "Her hata tipinin okunur bir mesajı var",
         arguments: [
-            QuoteServiceError.offline,
+            NetworkError.offline,
+            .timedOut,
             .tlsFailure,
             .badStatus(500),
             .decodingFailed,
@@ -586,7 +587,7 @@ struct MotivationStoreTests {
             .unknown
         ]
     )
-    func everyErrorHasMessage(error: QuoteServiceError) {
+    func everyErrorHasMessage(error: NetworkError) {
         #expect(!String(localized: error.message).isEmpty)
     }
 }

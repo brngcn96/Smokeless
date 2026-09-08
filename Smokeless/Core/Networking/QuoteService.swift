@@ -13,90 +13,56 @@ import Foundation
 /// Testte sahte bir uygulama verip ağa hiç çıkmadan tüm durumları
 /// (başarı, hata, yavaş yanıt) deneyebiliyoruz. `QuitCalculator`'da `now`'ı
 /// parametre yapmakla aynı fikir: **bağımlılığı dışarıdan al.**
-protocol QuoteService: Sendable {
-    func randomQuote() async throws(QuoteServiceError) -> Quote
-}
-
-/// Servisin atabileceği hataların tamamı.
 ///
-/// Ham `URLError` sızdırmıyoruz: arayüz "ağ yok" ile "sunucu 500 döndü" arasındaki
-/// farkı bilmeli, ama `NSURLErrorDomain` kodlarını bilmek zorunda olmamalı.
-nonisolated enum QuoteServiceError: Error, Equatable {
-    case offline
-    case tlsFailure
-    case badStatus(Int)
-    case decodingFailed
-    case cancelled
-    case unknown
-
-    var message: LocalizedStringResource {
-        switch self {
-        case .offline: "İnternet bağlantısı yok."
-        case .tlsFailure: "Güvenli bağlantı kurulamadı. Kurumsal ağ, VPN veya güvenlik duvarı araya giriyor olabilir."
-        case .badStatus(let code): "Sunucu yanıt vermedi (\(code))."
-        case .decodingFailed: "Yanıt beklenen biçimde değil."
-        case .cancelled: "İstek iptal edildi."
-        case .unknown: "Bilinmeyen bir hata oluştu."
-        }
-    }
+/// **Faz 6'da neden korundu:** store'u doğrudan `APIClient`'a bağlamak cazipti —
+/// bir katman eksilirdi. Ama store'un ihtiyacı `randomQuote()`; `send<R>(_:)`'in
+/// tamamı değil. Dar sözleşme (ISP) sayesinde katmanın altı baştan yazıldığı hâlde
+/// `MotivationStore`, `PreviewQuoteService` ve tüm store testleri **hiç değişmedi**.
+protocol QuoteService: Sendable {
+    func randomQuote() async throws(NetworkError) -> Quote
 }
 
 // MARK: - Gerçek uygulama
 
+/// Artık sadece bir adaptör: uç noktayı seçer, client'a verir.
+///
+/// Öncesinde bu tip 45 satırdı ve dört iş yapıyordu — URL kurma, ağa çıkma, durum
+/// kodu kontrolü, JSON çözme. Dördü de artık `Endpoint` ve `APIClient` arasında
+/// paylaşılıyor; burada sadece "hangi uç nokta, hangi domain tipi" kaldı.
 nonisolated struct LiveQuoteService: QuoteService {
 
-    private let session: URLSession
-    private let endpoint = URL(string: "https://dummyjson.com/quotes/random")!
+    private let client: APIClient
 
-    init(session: URLSession = .shared) {
-        self.session = session
+    init(client: APIClient = .live) {
+        self.client = client
     }
 
-    func randomQuote() async throws(QuoteServiceError) -> Quote {
-        let data: Data
-        let response: URLResponse
+    func randomQuote() async throws(NetworkError) -> Quote {
+        try await client.send(.randomQuote)
+    }
+}
 
-        // `URLSession` `any Error` atıyor; biz onu kendi hata tipimize çeviriyoruz.
-        // Typed throws'un bedeli bu dönüşüm, kazancı ise çağıran tarafın tam olarak
-        // neyle karşılaşacağını bilmesi.
-        do {
-            (data, response) = try await session.data(from: endpoint)
-        } catch let error as URLError {
-            switch error.code {
-            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
-                throw .offline
-            case .cancelled:
-                throw .cancelled
-            case .secureConnectionFailed,
-                 .serverCertificateUntrusted,
-                 .serverCertificateHasBadDate,
-                 .serverCertificateHasUnknownRoot,
-                 .serverCertificateNotYetValid,
-                 .clientCertificateRejected:
-                // Simülatörde en sık sebebi: kurumsal ağ HTTPS'i araya girip kendi
-                // sertifikasıyla imzalıyor, ama o kök sertifika simülatörün güven
-                // deposunda yok. Mac'te `curl` çalıştığı hâlde uygulama çalışmaz.
-                // Çözüm: `xcrun simctl keychain booted add-root-cert <kök.pem>`
-                throw .tlsFailure
-            default:
-                throw .unknown
-            }
-        } catch is CancellationError {
-            throw .cancelled
-        } catch {
-            throw .unknown
-        }
+// MARK: - Uç nokta
 
-        // HTTP durum kodu kontrolü. Bunu atlarsan 404 sayfasının HTML'ini
-        // JSON sanıp çözmeye çalışırsın ve hata mesajın yanıltıcı olur.
-        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-            throw .badStatus(http.statusCode)
-        }
+/// `Response == Quote` kısıtı sayesinde `randomQuote` yalnızca `Quote` dönen
+/// endpoint'lerde görünüyor; `Endpoint<[AirQualityPoint]>.randomQuote` diye bir şey yok.
+///
+/// `client.send(.randomQuote)` yazabilmemizin sebebi *implicit member expression*:
+/// `send`'in parametresi `Endpoint<Response>`, derleyici `.randomQuote`'u statik
+/// üyeler arasında bulup `Response`'u `Quote` olarak bağlıyor. SwiftUI'da `.leading`
+/// yazabilmenle aynı mekanizma.
+extension Endpoint where Response == Quote {
 
-        do {
-            return try JSONDecoder().decode(Quote.self, from: data)
-        } catch {
-            throw .decodingFailed
+    static var randomQuote: Self {
+        Endpoint(
+            baseURL: URL(string: "https://dummyjson.com")!,
+            path: "/quotes/random"
+        ) { data in
+            // `JSONDecoder` her çağrıda yeniden kuruluyor. Paylaşılan bir örnek
+            // tutmak cazip ama `JSONDecoder` `Sendable` değil; `@Sendable` closure
+            // içinde yakalamak Swift 6'da derlenmez. İki uç noktalı bir uygulamada
+            // kurulum maliyeti ölçülebilir bir şey değil.
+            try JSONDecoder().decode(Quote.self, from: data)
         }
     }
 }
