@@ -8,7 +8,7 @@ import OSLog
 
 // MARK: - Sözleşme
 
-/// Bir `URLRequest`'i gönderip yanıtı getiren şeyin sözleşmesi.
+/// Bir `URLRequest`'i gönderip yanıtı getiren tipin protocol'ü.
 ///
 /// Katmanın **seam**'i burası: `APIClient` `URLSession`'a değil buna bağlı.
 /// İki şeyi birden açıyor:
@@ -18,7 +18,7 @@ import OSLog
 ///    gerekiyordu (bkz. `StubURLProtocol`) — o hâlâ duruyor ama artık tek işi
 ///    `URLSessionTransport`'un kendisini doğrulamak.
 /// 2. **Genişletme:** log, retry, auth gibi *kesişen ilgiler* `APIClient`'ı
-///    değiştirmeden, sarmalayıcı (decorator) olarak eklenebiliyor.
+///    değiştirmeden, decorator (decorator) olarak eklenebiliyor.
 ///
 /// `HTTPURLResponse` döndürüyor, `URLResponse` değil: cast'i burada bir kez
 /// yapıyoruz, `APIClient` içinde `as?` kalmıyor.
@@ -29,7 +29,7 @@ protocol HTTPTransport: Sendable {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse)
 }
 
-// MARK: - Gerçek uygulama
+// MARK: - Live implementation
 
 /// `URLSession` üstünde çalışan transport. Katmanda `URLSession`'ı tanıyan tek yer.
 ///
@@ -80,7 +80,7 @@ nonisolated struct URLSessionTransport: HTTPTransport {
     }
 }
 
-// MARK: - Sarmalayıcı (decorator)
+// MARK: - Decorator
 
 /// Her isteği ve sonucunu Console'a yazan transport.
 ///

@@ -17,6 +17,7 @@ struct RootView: View {
     /// Günün sözü. `RootView` sahibi, environment üzerinden dağıtılıyor —
     /// `AppRouter` ile aynı desen.
     @State private var motivation = MotivationStore()
+    @State private var airQuality = AirQualityStore()
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -41,6 +42,7 @@ struct RootView: View {
         }
         .environment(router)
         .environment(motivation)
+        .environment(airQuality)
     }
 }
 

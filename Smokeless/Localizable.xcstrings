@@ -67,6 +67,9 @@
     "Aralık" : {
 
     },
+    "Aşırı kötü" : {
+
+    },
     "Ayarlar" : {
 
     },
@@ -101,6 +104,9 @@
 
     },
     "Can sıkıntısı" : {
+
+    },
+    "Çok kötü" : {
 
     },
     "Diğer" : {
@@ -148,6 +154,12 @@
     "Hatırlatıcı" : {
 
     },
+    "Hava kalitesi" : {
+
+    },
+    "Hava Kalitesi" : {
+
+    },
     "Henüz veri yok" : {
 
     },
@@ -181,6 +193,9 @@
     "İstersen birkaç kelime…" : {
 
     },
+    "İyi" : {
+
+    },
     "Kahve" : {
 
     },
@@ -209,6 +224,12 @@
 
     },
     "Kilometre Taşları" : {
+
+    },
+    "Kötü" : {
+
+    },
+    "Makul" : {
 
     },
     "Nabız ve tansiyon normale döner" : {
@@ -242,10 +263,19 @@
     "Ort. şiddet" : {
 
     },
+    "Orta" : {
+
+    },
     "Paket fiyatı" : {
 
     },
     "Pakette" : {
+
+    },
+    "PM2.5" : {
+
+    },
+    "PM2.5 · %@ µg/m³" : {
 
     },
     "Saat" : {
@@ -284,7 +314,13 @@
     "Stres" : {
 
     },
+    "Şu an" : {
+
+    },
     "Sunucu yanıt vermedi (%lld)." : {
+
+    },
+    "Sunucu zamanında yanıt vermedi." : {
 
     },
     "Tarih" : {
@@ -315,6 +351,9 @@
 
     },
     "Vazgeç" : {
+
+    },
+    "Veri alınamadı" : {
 
     },
     "Yanıt beklenen biçimde değil." : {

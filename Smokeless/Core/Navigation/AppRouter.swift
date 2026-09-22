@@ -47,6 +47,7 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
 
 enum TodayRoute: Hashable {
     case allMilestones
+    case airQuality
 }
 
 enum JournalRoute: Hashable {

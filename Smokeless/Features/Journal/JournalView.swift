@@ -27,7 +27,7 @@ struct JournalTab: View {
 
 // MARK: - Ana ekran
 
-/// Filtre durumunu tutan sarmalayıcı.
+/// Filtre durumunu tutan decorator.
 ///
 /// Neden ikiye böldük: `@Query`'nin filtresi `init` içinde kuruluyor, yani sorguyu
 /// yapan view filtreyi **dışarıdan** almak zorunda. Durumu aynı view'da tutamayız.
@@ -58,7 +58,7 @@ struct JournalList: View {
     @Environment(\.modelContext) private var context
 
     /// `@Query`'yi elle kurmanın yolu: alt çizgili yazımla property wrapper'ın
-    /// **kendisine** atıyoruz. `logs` sarılmış değer, `_logs` sarmalayıcının kendisi.
+    /// **kendisine** atıyoruz. `logs` sarılmış değer, `_logs` decoratornın kendisi.
     init(filter: JournalFilter) {
         _logs = Query(
             filter: filter.predicate,

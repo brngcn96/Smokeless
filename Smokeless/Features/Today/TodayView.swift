@@ -15,6 +15,9 @@ import SwiftData
 /// diğerine geçtiğinde geri döndüğünde bıraktığın yerde oluyorsun.
 struct TodayTab: View {
     @Environment(AppRouter.self) private var router
+    /// Geçişin iki ucunu eşleştiren namespace. `@Namespace` her view örneği
+    /// için benzersiz bir kimlik üretiyor; kaynak ve hedef aynı alanı paylaşmalı.
+    @Namespace private var milestoneTransition
 
     var body: some View {
         // Yol (`path`) router'da yaşıyor, view'da değil. Bu sayede navigasyon
@@ -22,11 +25,13 @@ struct TodayTab: View {
         // ekranı açmak gibi (Faz 7).
         @Bindable var router = router
         NavigationStack(path: $router.todayPath) {
-            TodayView()
+            TodayView(namespace: milestoneTransition)
                 .navigationDestination(for: TodayRoute.self) { route in
                     switch route {
                     case .allMilestones:
-                        MilestonesView()
+                        MilestonesView(namespace: milestoneTransition)
+                    case .airQuality:
+                        AirQualityView(namespace: milestoneTransition)
                     }
                 }
         }
@@ -38,6 +43,15 @@ struct TodayTab: View {
 struct TodayView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
+
+    
+    /// Zoom geçişinin namespace'i. `TodayTab` sahibi, buraya parametre geliyor.
+    ///
+    /// `@Namespace` **burada tanımlanamaz**: `MilestonesView`'ın da aynı namespace'i
+    /// görmesi gerekiyor ve iki view kardeş. Ortak parent'ları `TodayTab` — orada
+    /// üretiliyor, ikisi de kopyasını alıyor. `Namespace.ID` bir değer, kopyalanınca
+    /// aynı kimliği taşıyor.
+    let namespace: Namespace.ID
 
     /// Bırakma denemeleri, en yeniden eskiye.
     @Query(sort: \QuitAttempt.startDate, order: .reverse)
@@ -71,7 +85,7 @@ struct TodayView: View {
                 }
 
                 // Dakikada bir yeterli: para ve sigara sayısı saniyede gözle
-                // görülür şekilde değişmiyor. Gereksiz yeniden çizim = pil tüketimi.
+                // görülür şekilde değişmiyor. Gereksiz re-render = pil tüketimi.
                 TimelineView(.everyMinute) { context in
                     VStack(spacing: 16) {
                         statsRow(now: context.date)
@@ -80,6 +94,17 @@ struct TodayView: View {
                 }
 
                 MotivationCard()
+                // // // // // // // // //
+                Button {
+                    router.show(TodayRoute.airQuality)
+                } label: {
+                    Label("Hava kalitesi", systemImage: "aqi.medium")
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .matchedTransitionSource(id: TodayRoute.airQuality, in: namespace)
+                }
+                .buttonStyle(.plain)
+                .cardSurface()
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -150,7 +175,19 @@ struct TodayView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 28)
-        .background(.background, in: .rect(cornerRadius: 20))
+        .cardSurface()
+        // Üç ayrı metin ("Smokeless", süre, "Son sigara: ...") tek öğede toplanıyor.
+        .accessibilityElement(children: .combine)
+        // Ama birleşik hâli "Smokeless 12 gün 6 saat Son sigara 27 Ağustos" diye
+        // okunurdu — marka adıyla başlayan anlamsız bir cümle. Etiketi biz veriyoruz.
+        .accessibilityLabel("Sigarasız geçen süre")
+        .accessibilityValue(
+            Text(
+                Duration.seconds(calculator.elapsed(at: now)).formatted(
+                    .units(allowed: [.days, .hours, .minutes], width: .wide, maximumUnitCount: 2)
+                )
+            )
+        )
     }
 
     /// İki kutu: geniş yazıda yan yana sığmıyorsa alt alta geçiyor.
@@ -161,8 +198,22 @@ struct TodayView: View {
     /// aynı puntoda farklı yer kaplıyor. Kararı ölçüme bırakıyoruz.
     private func statsRow(now: Date) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { statTiles(now: now) }
-            VStack(spacing: 12) { statTiles(now: now) }
+            glassGroup { HStack(spacing: 12) { statTiles(now: now) } }
+            glassGroup { VStack(spacing: 12) { statTiles(now: now) } }
+        }
+    }
+    
+    /// iOS 26'da iki kutuyu tek cam gövdede toplar.
+    ///
+    /// `GlassEffectContainer` içindeki cam yüzeyler `spacing` mesafesinden
+    /// yakınlaşınca birleşiyor — ayrı ayrı `.glassEffect()` uygulasaydın iki
+    /// bağımsız cam parçası olurdu, aralarındaki boşluk kırılma yaratırdı.
+    @ViewBuilder
+    private func glassGroup<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 12) { content() }
+        } else {
+            content()
         }
     }
 
@@ -193,6 +244,8 @@ struct TodayView: View {
                     router.show(TodayRoute.allMilestones)
                 }
                 .font(.subheadline)
+                // Geçişin **kaynağı**: hedef ekran bu öğeden büyüyerek açılacak.
+                .matchedTransitionSource(id: TodayRoute.allMilestones, in: namespace)
             }
 
             if let next = calculator.nextMilestone(at: now) {
@@ -209,7 +262,7 @@ struct TodayView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.bottom, 4)
+                .padding(.bottom, 30)
             }
 
             // Son geçilen üç taş, en yeniden eskiye.
@@ -227,6 +280,8 @@ struct TodayView: View {
 struct MilestonesView: View {
     @Query(sort: \QuitAttempt.startDate, order: .reverse)
     private var attempts: [QuitAttempt]
+    let namespace: Namespace.ID
+
 
     private var elapsed: TimeInterval {
         guard let start = attempts.first(where: \.isActive)?.startDate else { return 0 }
@@ -239,6 +294,7 @@ struct MilestonesView: View {
         }
         .navigationTitle("Kilometre Taşları")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationTransition(.zoom(sourceID: TodayRoute.allMilestones, in: namespace))
     }
 }
 
@@ -268,7 +324,7 @@ private struct StatTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(.background, in: .rect(cornerRadius: 20))
+        .cardSurface()
         // VoiceOver için ikon + sayı + etiket üç ayrı öğe olarak okunuyordu.
         // `.combine` bunları tek öğede toplar: "Biriken, 918,75 ₺".
         .accessibilityElement(children: .combine)

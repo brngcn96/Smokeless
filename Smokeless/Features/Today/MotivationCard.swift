@@ -84,7 +84,7 @@ struct MotivationCard: View {
         .background(Color(.systemGroupedBackground))
 }
 
-/// Preview'lar için sahte servis — ağa çıkmadan her durumu gösterebiliyoruz.
+/// Preview'lar için fake service — ağa çıkmadan her durumu gösterebiliyoruz.
 /// Protokol kullanmanın somut faydası bu.
 nonisolated struct PreviewQuoteService: QuoteService {
     let result: Result<Quote, NetworkError>

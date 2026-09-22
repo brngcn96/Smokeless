@@ -5,15 +5,15 @@
 
 import Foundation
 
-// MARK: - Sözleşme
+// MARK: - Protocol
 
-/// Hava kalitesi getiren şeyin sözleşmesi. `QuoteService` ile aynı desen:
+/// Hava kalitesi getiren tipin protocol'ü. `QuoteService` ile aynı desen:
 /// `AirQualityStore` gerçek ağa değil buna bağımlı olacak.
 protocol AirQualityService: Sendable {
     func hourlyReport(latitude: Double, longitude: Double) async throws(NetworkError) -> [AirQualityPoint]
 }
 
-// MARK: - Tel üstündeki biçim
+// MARK: - Wire format
 
 /// Open-Meteo yanıtının **olduğu gibi** karşılığı. Domain modeli değil.
 ///
@@ -29,7 +29,7 @@ protocol AirQualityService: Sendable {
 ///     }
 ///
 /// Üç **paralel dizi**: `time[3]`, `pm2_5[3]` ve `european_aqi[3]` aynı saate ait.
-/// Bu hizalama yazılı bir sözleşme değil, API'nin sessiz varsayımı — ve bizim
+/// Bu alignment yazılı bir kontrat değil, API'nin sessiz varsayımı — ve bizim
 /// domain modelimize çevirirken güvenmemiz gereken tek şey.
 ///
 /// Değerler `Optional` çünkü Open-Meteo bazı konum ve saatlerde `null` dönebiliyor.
@@ -65,7 +65,7 @@ nonisolated struct AirQualityWire: Decodable, Sendable {
 
     // MARK: Dönüşüm
 
-    /// `"2026-09-03T00:00"` biçimini çözen ayrıştırıcı.
+    /// `"2026-09-03T00:00"` biçimini çözen parser.
     ///
     /// Üç şeye dikkat:
     ///
@@ -75,8 +75,8 @@ nonisolated struct AirQualityWire: Decodable, Sendable {
     ///    çözüyoruz.
     ///
     /// 2. **`Locale(identifier: "en_US_POSIX")` şart.** Sabit biçimli tarih
-    ///    ayrıştırırken cihazın yereli devreye girerse — farklı takvim, farklı
-    ///    rakamlar — ayrıştırma sessizce başarısız olur. Faz 7'de her şeyi
+    ///    parse ederken cihazın yereli devreye girerse — farklı takvim, farklı
+    ///    rakamlar — parsing sessizce başarısız olur. Faz 7'de her şeyi
     ///    yerelleştirdik; burası tam tersine **yerelleştirilmemesi gereken** yer,
     ///    çünkü bu metin makineden geliyor, kullanıcıdan değil.
     ///
@@ -90,16 +90,16 @@ nonisolated struct AirQualityWire: Decodable, Sendable {
         return formatter
     }
 
-    /// Tel biçimini domain modeline çevirir.
+    /// Wire format'ı domain modeline çevirir.
     ///
     /// Eksik ölçümler eleniyor; dönen dizide `Optional` yok.
     func makePoints() throws(NetworkError) -> [AirQualityPoint] {
 
-        // Hizalama kararı: diziler eşit uzunlukta değilse **hata atıyoruz**,
+        // Alignment kararı: diziler eşit uzunlukta değilse **hata atıyoruz**,
         // kısa olana göre kesmiyoruz.
         //
         // Sebep: bu API'de `time[i]`, `pm2_5[i]` ve `european_aqi[i]`'nin aynı saate
-        // ait olması yazılı olmayan bir sözleşme. Uzunluklar tutmuyorsa o sözleşme
+        // ait olması yazılı olmayan bir sözleşme. Uzunluklar tutmuyorsa o kontrat
         // çoktan bozulmuş demektir ve **hiçbir** eşleşmeye güvenemeyiz — elimizdeki
         // eksik veri değil, yanlış veri olur. Kullanıcıya hatalı bir hava kalitesi
         // göstermektense kart hata durumunda kalsın.
@@ -113,7 +113,7 @@ nonisolated struct AirQualityWire: Decodable, Sendable {
             throw .decodingFailed
         }
 
-        // Ayrıştırıcı bir kez kuruluyor: `DateFormatter` yaratmak pahalı, döngü
+        // Parser bir kez kuruluyor: `DateFormatter` yaratmak pahalı, döngü
         // içinde olsaydı 24 kez kurulurdu.
         let parser = Self.makeDateParser(utcOffsetSeconds: utcOffsetSeconds)
 
@@ -134,7 +134,7 @@ nonisolated struct AirQualityWire: Decodable, Sendable {
     }
 }
 
-// MARK: - Gerçek uygulama
+// MARK: - Live implementation
 
 nonisolated struct LiveAirQualityService: AirQualityService {
 
@@ -149,7 +149,7 @@ nonisolated struct LiveAirQualityService: AirQualityService {
     }
 }
 
-// MARK: - Uç nokta
+// MARK: - Endpoint
 
 extension Endpoint where Response == [AirQualityPoint] {
 
@@ -186,9 +186,9 @@ extension Endpoint where Response == [AirQualityPoint] {
     }
 }
 
-// MARK: - Test/preview çifti
+// MARK: - Test/preview fake'i
 
-/// Sabit cevap veren sahte servis. `PreviewQuoteService` ile aynı rol.
+/// Sabit cevap veren fake service. `PreviewQuoteService` ile aynı rol.
 nonisolated struct PreviewAirQualityService: AirQualityService {
     let result: Result<[AirQualityPoint], NetworkError>
 

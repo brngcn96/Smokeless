@@ -12,7 +12,7 @@ import Foundation
 /// Faz 6 öncesi bu enum **iki kez** vardı: `QuoteServiceError` ve `AirQualityError`.
 /// Case'leri birebir aynıydı, `URLError` eşlemeleri de öyle. İkinci kopyayı yazarken
 /// belliydi zaten — `AirQualityService` içinde iki yerde "Görev 6'da birleşecek"
-/// notu duruyordu. Üçüncü uç nokta gelseydi üçüncü kopya gelecekti.
+/// notu duruyordu. Üçüncü endpoint gelseydi üçüncü kopya gelecekti.
 ///
 /// **Ham `URLError` sızdırmıyoruz:** arayüz "ağ yok" ile "sunucu 500 döndü"
 /// arasındaki farkı bilmeli, ama `NSURLErrorDomain` kodlarını bilmek zorunda olmamalı.

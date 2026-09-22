@@ -496,7 +496,7 @@ struct CravingAggregatorTests {
 
 // MARK: - Ağ katmanı
 
-/// Kaç kez çağrıldığını sayan sahte servis. `actor` çünkü sayaç değişken durum ve
+/// Kaç kez çağrıldığını sayan fake service. `actor` çünkü sayaç değişken durum ve
 /// `QuoteService` `Sendable` olmak zorunda.
 actor CountingQuoteService: QuoteService {
     private(set) var callCount = 0
@@ -515,12 +515,12 @@ struct MotivationStoreTests {
 
     /// Her test kendi `UserDefaults` alanını alıyor.
     ///
-    /// ⚠️ Bu yardımcı Faz 6'da önbellek eklenince **zorunlu** hâle geldi. Öncesinde
+    /// ⚠️ Bu yardımcı Faz 6'da cache eklenince **zorunlu** hâle geldi. Öncesinde
     /// `MotivationStore(service:)` varsayılan `.standard`'ı kullanıyordu ve sorun
-    /// yoktu — çünkü store hiçbir şey saklamıyordu. Önbellek gelince aynı testler
+    /// yoktu — çünkü store hiçbir şey saklamıyordu. Cache gelince aynı testler
     /// makinede kalan gerçek veriyi okumaya başladı ve `loadIfNeeded` ağa hiç
-    /// çıkmadan önbellekten döndü. Test temiz simülatörde geçiyor, ikinci
-    /// çalıştırmada düşüyordu — klasik **paylaşılan durum kirlenmesi**.
+    /// çıkmadan cache'ten döndü. Test temiz simülatörde geçiyor, ikinci
+    /// çalıştırmada düşüyordu — klasik **shared state pollution**.
     private func isolatedDefaults() -> UserDefaults {
         UserDefaults(suiteName: "test-\(UUID().uuidString)")!
     }

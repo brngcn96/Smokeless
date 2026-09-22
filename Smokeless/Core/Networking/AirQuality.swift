@@ -10,7 +10,7 @@ import Foundation
 /// Tek bir saatin hava kalitesi ölçümü.
 ///
 /// **Bu tip API'nin döndürdüğü şekle göre değil, uygulamanın ihtiyacına göre
-/// tasarlandı.** Tel üstündeki biçim — paralel diziler, metin hâlindeki zaman
+/// tasarlandı.** Wire format — paralel diziler, metin hâlindeki zaman
 /// damgaları, eksik olabilen değerler — `AirQualityWire` içinde kalıyor ve oradan
 /// dışarı çıkmıyor.
 ///
@@ -74,3 +74,21 @@ nonisolated enum AirQualityBand: CaseIterable, Sendable {
         }
     }
 }
+
+// MARK: - Seçim
+
+extension [AirQualityPoint] {
+
+    /// Verilen ana ait ölçüm: `now`'u geçmeyen en yeni nokta.
+    ///
+    /// API `forecast_days=1` ile günün **24 saatini** döndürüyor, gelecek saatler
+    /// dahil. "Şu anki hava kalitesi" göstereceksek aradan doğru olanı seçmeliyiz.
+    ///
+    /// Dizinin sıralı geldiğini **varsaymıyoruz** — `last { }` sıralı olmasına
+    /// bel bağlardı. Sıralama API'nin sessiz bir vaadi, ona güvenmek yerine
+    /// `max(by:)` ile açıkça arıyoruz.
+    func current(at now: Date) -> AirQualityPoint? {
+        filter { $0.date <= now }.max { $0.date < $1.date }
+    }
+}
+

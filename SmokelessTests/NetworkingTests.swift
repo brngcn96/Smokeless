@@ -121,7 +121,7 @@ struct NetworkErrorMappingTests {
     }
 }
 
-// MARK: - Uç nokta
+// MARK: - Endpoint
 
 @Suite("Endpoint")
 struct EndpointTests {
@@ -135,7 +135,7 @@ struct EndpointTests {
     }
 
     /// Sorgu parametresi yokken URL'in sonunda yalnız bir `?` kalmamalı.
-    @Test("Sorgusuz uç noktada soru işareti yok")
+    @Test("Sorgusuz endpoint'te soru işareti yok")
     func omitsEmptyQuery() {
         #expect(Endpoint.randomQuote.makeRequest().url?.query() == nil)
     }
@@ -168,7 +168,7 @@ struct EndpointTests {
     }
 
     /// `decode` closure'ının iki adımı birden yaptığı yer: çöz + domain'e çevir.
-    @Test("airQuality decode'u tel biçimini domain'e çeviriyor")
+    @Test("airQuality decode'u wire format'ı domain'e çeviriyor")
     func decodesAirQualityIntoDomain() throws {
         let json = Data("""
         {
@@ -247,7 +247,7 @@ struct APIClientTests {
         }
     }
 
-    @Test("Uç noktanın metodu isteğe geçiyor")
+    @Test("Endpoint'in metodu isteğe geçiyor")
     func passesMethodToTransport() async throws {
         let recorded = MockTransport { request in
             #expect(request.httpMethod == "GET")
@@ -267,7 +267,7 @@ struct LiveQuoteServiceTests {
 
     /// Servis artık ince bir adaptör; testi de o kadar. Ağ davranışının tamamı
     /// `APIClientTests`'te, bir kez.
-    @Test("Uç noktayı client'a veriyor ve Quote döndürüyor")
+    @Test("Endpoint'i client'a veriyor ve Quote döndürüyor")
     func returnsQuote() async throws {
         let service = LiveQuoteService(
             client: APIClient(transport: MockTransport.responding(body: quoteJSON))
@@ -448,5 +448,59 @@ struct LoggingTransportTests {
         }
 
         #expect(error?.code == .timedOut)
+    }
+}
+
+// MARK: - Hava kalitesi
+
+@Suite("AirQualityStore")
+@MainActor
+struct AirQualityStoreTests {
+
+    private func point(hoursAgo: Int, pm25: Double = 10, aqi: Int = 30) -> AirQualityPoint {
+        AirQualityPoint(
+            date: Date(timeIntervalSince1970: 1_700_000_000).addingTimeInterval(-Double(hoursAgo) * 3600),
+            pm25: pm25,
+            aqi: aqi
+        )
+    }
+
+    @Test("Başarılı istek loaded'a geçiriyor")
+    func loadsPoints() async {
+        let store = AirQualityStore(service: PreviewAirQualityService(result: .success([point(hoursAgo: 0)])))
+        await store.reload(latitude: 41, longitude: 29)
+        #expect(store.state == .loaded([point(hoursAgo: 0)]))
+    }
+
+    @Test("Hata failed'a geçiriyor")
+    func propagatesError() async {
+        let store = AirQualityStore(service: PreviewAirQualityService(result: .failure(.offline)))
+        await store.reload(latitude: 41, longitude: 29)
+        #expect(store.state == .failed(.offline))
+    }
+
+    @Test("İptal hata sayılmıyor")
+    func cancellationIsNotAnError() async {
+        let store = AirQualityStore(service: PreviewAirQualityService(result: .failure(.cancelled)))
+        await store.reload(latitude: 41, longitude: 29)
+        #expect(store.state == .idle)
+    }
+
+    @Test("current: gelecek saatleri atlıyor")
+    func currentSkipsFuturePoints() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let points = [point(hoursAgo: 2), point(hoursAgo: 1), point(hoursAgo: -3)]
+        #expect(points.current(at: now)?.date == point(hoursAgo: 1).date)
+    }
+
+    @Test("current: hepsi gelecekteyse nil")
+    func currentReturnsNilWhenAllFuture() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        #expect([point(hoursAgo: -1)].current(at: now) == nil)
+    }
+
+    @Test("current: boş dizide nil")
+    func currentOnEmpty() {
+        #expect([AirQualityPoint]().current(at: .now) == nil)
     }
 }

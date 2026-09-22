@@ -15,7 +15,7 @@ nonisolated enum HTTPMethod: String, Sendable {
     case delete = "DELETE"
 }
 
-// MARK: - Uç nokta
+// MARK: - Endpoint
 
 /// Tek bir isteğin **tarifi**. Davranışı yok, veri.
 ///
@@ -61,7 +61,7 @@ nonisolated struct Endpoint<Response: Sendable>: Sendable {
     ///
     /// Tek backend'i olan bir uygulamada `baseURL` `APIClient`'ta dururdu
     /// (staging/prod arasında geçmek için). Burada iki alakasız üçüncü parti API
-    /// var — uç noktanın kendi host'unu taşıması daha dürüst.
+    /// var — endpoint'in kendi host'unu taşıması daha dürüst.
     let baseURL: URL
 
     /// Baş taksimli: `/quotes/random`.

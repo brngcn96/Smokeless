@@ -5,10 +5,10 @@
 
 import Foundation
 
-/// Uç nokta tarifini çalıştıran şey.
+/// Endpoint tarifini çalıştıran şey.
 ///
 /// Bu dosyada `Quote`, `AirQuality`, `dummyjson`, `open-meteo` kelimelerinin hiçbiri
-/// geçmiyor — ve geçmemeli. **Üçüncü uç noktayı eklerken bu dosya açılmıyor**;
+/// geçmiyor — ve geçmemeli. **Üçüncü endpoint'i eklerken bu dosya açılmıyor**;
 /// Open/Closed prensibinin somut hâli bu. Eskiden her yeni servis, aşağıdaki dört
 /// adımı kendi içinde baştan yazıyordu.
 nonisolated struct APIClient: Sendable {
@@ -19,7 +19,7 @@ nonisolated struct APIClient: Sendable {
         self.transport = transport
     }
 
-    /// Uygulamanın kullandığı zincir. **Sarmalayıcıların sırası burada, tek yerde
+    /// Uygulamanın kullandığı zincir. **Decorator sırası burada, tek yerde
     /// görünüyor** — bir `RetryingTransport` eklenecekse araya buraya giriyor.
     static let live = APIClient(
         transport: LoggingTransport(wrapped: URLSessionTransport())

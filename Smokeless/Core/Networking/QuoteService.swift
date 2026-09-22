@@ -7,9 +7,9 @@ import Foundation
 
 // MARK: - Sözleşme
 
-/// Söz getiren şeyin sözleşmesi.
+/// Söz getiren tipin protocol'ü.
 ///
-/// **Neden protokol:** `MotivationStore` gerçek ağa değil, bu sözleşmeye bağımlı.
+/// **Neden protokol:** `MotivationStore` gerçek ağa değil, bu protocol'e bağımlı.
 /// Testte sahte bir uygulama verip ağa hiç çıkmadan tüm durumları
 /// (başarı, hata, yavaş yanıt) deneyebiliyoruz. `QuitCalculator`'da `now`'ı
 /// parametre yapmakla aynı fikir: **bağımlılığı dışarıdan al.**
@@ -22,13 +22,13 @@ protocol QuoteService: Sendable {
     func randomQuote() async throws(NetworkError) -> Quote
 }
 
-// MARK: - Gerçek uygulama
+// MARK: - Live implementation
 
-/// Artık sadece bir adaptör: uç noktayı seçer, client'a verir.
+/// Artık sadece bir adaptör: endpoint'i seçer, client'a verir.
 ///
 /// Öncesinde bu tip 45 satırdı ve dört iş yapıyordu — URL kurma, ağa çıkma, durum
 /// kodu kontrolü, JSON çözme. Dördü de artık `Endpoint` ve `APIClient` arasında
-/// paylaşılıyor; burada sadece "hangi uç nokta, hangi domain tipi" kaldı.
+/// paylaşılıyor; burada sadece "hangi endpoint, hangi domain tipi" kaldı.
 nonisolated struct LiveQuoteService: QuoteService {
 
     private let client: APIClient
@@ -42,7 +42,7 @@ nonisolated struct LiveQuoteService: QuoteService {
     }
 }
 
-// MARK: - Uç nokta
+// MARK: - Endpoint
 
 /// `Response == Quote` kısıtı sayesinde `randomQuote` yalnızca `Quote` dönen
 /// endpoint'lerde görünüyor; `Endpoint<[AirQualityPoint]>.randomQuote` diye bir şey yok.
@@ -60,7 +60,7 @@ extension Endpoint where Response == Quote {
         ) { data in
             // `JSONDecoder` her çağrıda yeniden kuruluyor. Paylaşılan bir örnek
             // tutmak cazip ama `JSONDecoder` `Sendable` değil; `@Sendable` closure
-            // içinde yakalamak Swift 6'da derlenmez. İki uç noktalı bir uygulamada
+            // içinde yakalamak Swift 6'da derlenmez. İki endpointlı bir uygulamada
             // kurulum maliyeti ölçülebilir bir şey değil.
             try JSONDecoder().decode(Quote.self, from: data)
         }

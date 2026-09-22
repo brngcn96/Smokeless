@@ -135,7 +135,7 @@ struct InsightsView: View {
     }
 
     // MARK: - Haftalık grafik
-    /// Seri kimliği **ve** efsane etiketi olarak iki yerde kullanılıyor; ikisinin
+    /// Seri kimliği **ve** legend etiketi olarak iki yerde kullanılıyor; ikisinin
     /// aynı metin olması şart, yoksa `chartForegroundStyleScale` eşleşmesi kopar.
     /// Bu yüzden tek yerde çözüp paylaşıyoruz.
     private var resistedLabel: String { String(localized: "Direndim") }
@@ -152,6 +152,9 @@ struct InsightsView: View {
                 )
                 .foregroundStyle(by: .value("Sonuç", resistedLabel))
                 .cornerRadius(4)
+                // VoiceOver her çubuğu ayrı öğe olarak okur: önce etiket, sonra değer.
+                .accessibilityLabel(Text(tally.day, format: .dateTime.weekday(.wide)))
+                .accessibilityValue(Text("\(tally.resisted) direnilen istek"))
 
                 BarMark(
                     x: .value("Gün", tally.day, unit: .day),
@@ -159,6 +162,8 @@ struct InsightsView: View {
                 )
                 .foregroundStyle(by: .value("Sonuç", smokedLabel))
                 .cornerRadius(4)
+                .accessibilityLabel(Text(tally.day, format: .dateTime.weekday(.wide)))
+                .accessibilityValue(Text("\(tally.smoked) içilen"))
             }
             // Renk körlüğü: yeşil/turuncu ikilisi deuteranopi ve protanopide
             // birbirine yakın düşüyor. Teal/turuncu her tipte ayırt edilebiliyor.
@@ -175,7 +180,7 @@ struct InsightsView: View {
             .chartYAxis {
                 AxisMarks(position: .leading)
             }
-            // İki seri var → efsane (legend) zorunlu. Kimlik hiçbir zaman
+            // İki seri var → legend zorunlu. Kimlik hiçbir zaman
             // yalnızca renge bırakılmamalı.
             .chartLegend(position: .bottom, spacing: 12)
             .frame(height: 200)
@@ -186,7 +191,7 @@ struct InsightsView: View {
 
     /// Kategori karşılaştırması → **yatay çubuk**. Yedi dilimli pasta grafiği
     /// okunmaz olurdu; yatay çubukta hem sıralama hem uzun etiketler rahat.
-    /// Tek seri olduğu için efsaneye gerek yok — başlık zaten ne olduğunu söylüyor.
+    /// Tek seri olduğu için legend'a gerek yok — başlık zaten ne olduğunu söylüyor.
     private var triggerChartCard: some View {
         ChartCard(title: "Tetikleyiciler", subtitle: "En sık görülenden aza") {
             Chart(triggerTallies) { tally in
@@ -199,6 +204,8 @@ struct InsightsView: View {
                 )
                 .foregroundStyle(Color.accentColor)
                 .cornerRadius(4)
+                .accessibilityLabel(Text(tally.trigger.title))
+                .accessibilityValue(Text("\(tally.count) kayıt"))
                 .annotation(position: .trailing, alignment: .leading) {
                     Text(tally.count.formatted())
                         .font(.caption.monospacedDigit())

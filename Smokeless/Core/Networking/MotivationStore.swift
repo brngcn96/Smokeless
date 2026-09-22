@@ -78,7 +78,7 @@ final class MotivationStore {
         }
     }
 
-    // MARK: - Önbellek
+    // MARK: - Cache
 
     /// Saklanan söz bugüne aitse döner, değilse `nil`.
     private func cachedQuote(on now: Date) -> Quote? {
