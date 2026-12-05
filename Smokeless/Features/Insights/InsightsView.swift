@@ -279,5 +279,7 @@ private struct ChartCard<Content: View>: View {
 #Preview {
     InsightsTab()
         .environment(AppRouter())
+        // Ayarlar'a geçilince `SettingsView` okuyor.
+        .environment(NotificationScheduler())
         .modelContainer(SampleData.container)
 }

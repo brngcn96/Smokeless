@@ -23,6 +23,13 @@ struct SettingsView: View {
     @AppStorage(StorageKey.pricePerPack) private var pricePerPack = StorageDefault.pricePerPack
     @AppStorage(StorageKey.reminderEnabled) private var reminderEnabled = StorageDefault.reminderEnabled
     @AppStorage(StorageKey.reminderMinutes) private var reminderMinutes = StorageDefault.reminderMinutes
+    @AppStorage(StorageKey.milestoneNotificationsEnabled)
+    private var milestoneNotificationsEnabled = StorageDefault.milestoneNotificationsEnabled
+
+    /// İzin durumu ve izin isteği. Planlamayı bu ekran yapmıyor: tercihi yazması
+    /// yeterli, `NotificationSync` değişikliği görüp planı yeniden kuruyor.
+    @Environment(NotificationScheduler.self) private var notifications
+    @Environment(\.openURL) private var openURL
 
     @State private var isConfirmingReset = false
 
@@ -33,6 +40,9 @@ struct SettingsView: View {
 
     @State private var isWorking = false
     @State private var summary: CravingSummary?
+    #if DEBUG
+    @State private var pendingNotifications: [String] = []
+    #endif
 
     /// Bırakma tarihi artık `@AppStorage`'da değil, `QuitAttempt` modelinde.
     /// Sebebi Faz 2'de not düşmüştük: bu bir **tercih** değil, geçmişi olan bir olgu.
@@ -48,7 +58,7 @@ struct SettingsView: View {
             quitSection
             habitSection
             projectionSection
-            reminderSection
+            notificationSection
             #if DEBUG
             developerSection
             #endif
@@ -62,6 +72,8 @@ struct SettingsView: View {
                 _ = QuitAttempt.activeOrNew(in: modelContext)
             }
         }
+        // İzin iOS Ayarları'nda değişmiş olabilir; ekran her açıldığında taze oku.
+        .task { await notifications.refreshPermission() }
     }
 
     // MARK: - Bölümler
@@ -121,7 +133,7 @@ struct SettingsView: View {
         .monospacedDigit()
     }
 
-    private var reminderSection: some View {
+    private var notificationSection: some View {
         Section {
             Toggle("Günlük hatırlatıcı", isOn: $reminderEnabled.animation())
 
@@ -132,10 +144,28 @@ struct SettingsView: View {
                     displayedComponents: .hourAndMinute
                 )
             }
+
+            Toggle("Kilometre taşları", isOn: $milestoneNotificationsEnabled.animation())
+
+            if isPermissionBlocking {
+                Button("Ayarlar'ı aç", action: openNotificationSettings)
+            }
         } header: {
-            Text("Hatırlatıcı")
+            Text("Bildirimler")
         } footer: {
-            Text("Bildirimler henüz devrede değil; şimdilik yalnızca tercih kaydediliyor.")
+            if isPermissionBlocking {
+                Text("Bildirim izni kapalı. Smokeless'ın bildirim göndermesi için iOS Ayarları'nda izin ver.")
+            } else {
+                Text("Kilometre taşı bildirimi, vücudun bir sonraki eşiğe ulaştığı anda gelir.")
+            }
+        }
+        // Anahtar açılınca izin iste. Sistem penceresi yalnızca bir kez, durum
+        // "sorulmadı" iken çıkıyor; reddedilmişse yukarıdaki satır Ayarlar'a yönlendiriyor.
+        .onChange(of: reminderEnabled) { _, isOn in
+            if isOn { requestPermissionIfNeeded() }
+        }
+        .onChange(of: milestoneNotificationsEnabled) { _, isOn in
+            if isOn { requestPermissionIfNeeded() }
         }
     }
 
@@ -177,6 +207,21 @@ struct SettingsView: View {
                 LabeledContent("Direnme", value: summary.resistanceRate.formatted(.percent.precision(.fractionLength(0))))
                 LabeledContent("Ort. şiddet", value: summary.averageIntensity.formatted(.number.precision(.fractionLength(1))))
             }
+
+            Button("5 sn sonra deneme bildirimi") {
+                Task {
+                    await notifications.scheduleTestNotification()
+                    await refreshPendingNotifications()
+                }
+            }
+
+            // Dokununca yeniden sayıyor: plan, bir anahtar değiştikten hemen sonra
+            // arka planda yazıldığı için ekran açıldığındaki sayı eskimiş olabilir.
+            Button {
+                Task { await refreshPendingNotifications() }
+            } label: {
+                LabeledContent("Bekleyen bildirim", value: pendingNotifications.count.formatted())
+            }
         } header: {
             HStack {
                 Text("Geliştirici")
@@ -190,6 +235,11 @@ struct SettingsView: View {
         }
         .disabled(isWorking)
         .task { await refreshSummary() }
+        .task { await refreshPendingNotifications() }
+    }
+
+    private func refreshPendingNotifications() async {
+        pendingNotifications = await notifications.pendingIdentifiers()
     }
 
     /// Aktör işini çalıştırıp özeti tazeler.
@@ -228,6 +278,12 @@ struct SettingsView: View {
 
     private var currencyCode: String {
         Locale.current.currency?.identifier ?? "TRY"
+    }
+
+    /// Kullanıcı bildirim istiyor ama izin reddedilmiş. Tercih kapatılmıyor (niyet bu),
+    /// yalnızca neden çalışmadığı söyleniyor; izin verilince plan kendiliğinden yazılıyor.
+    private var isPermissionBlocking: Bool {
+        notifications.permission == .denied && (reminderEnabled || milestoneNotificationsEnabled)
     }
 
     private var appVersion: String {
@@ -273,6 +329,17 @@ struct SettingsView: View {
 
     // MARK: - Eylemler
 
+    private func requestPermissionIfNeeded() {
+        guard notifications.permission == .notDetermined else { return }
+        Task { await notifications.requestPermission() }
+    }
+
+    /// iOS Ayarları'nda doğrudan bu uygulamanın bildirim sayfasını açar.
+    private func openNotificationSettings() {
+        guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { return }
+        openURL(url)
+    }
+
     private func resetAll() {
         activeAttempt?.startDate = .now
         cigarettesPerDay = StorageDefault.cigarettesPerDay
@@ -280,6 +347,7 @@ struct SettingsView: View {
         pricePerPack = StorageDefault.pricePerPack
         reminderEnabled = StorageDefault.reminderEnabled
         reminderMinutes = StorageDefault.reminderMinutes
+        milestoneNotificationsEnabled = StorageDefault.milestoneNotificationsEnabled
     }
 }
 
@@ -287,4 +355,5 @@ struct SettingsView: View {
     NavigationStack {
         SettingsView()
     }
+    .environment(NotificationScheduler())
 }

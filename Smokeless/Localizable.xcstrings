@@ -4,10 +4,22 @@
     "— %@" : {
 
     },
+    "%@ sigarasız" : {
+
+    },
     "%lld" : {
 
     },
     "%lld / 10" : {
+
+    },
+    "%lld direnilen istek" : {
+
+    },
+    "%lld içilen" : {
+
+    },
+    "%lld kayıt" : {
 
     },
     "%lld sigara" : {
@@ -82,6 +94,9 @@
     "Bilinmeyen bir hata oluştu." : {
 
     },
+    "Bir istek geldiyse günlüğüne ekle. Direndiğin her an sayılıyor." : {
+
+    },
     "Biriken" : {
 
     },
@@ -101,6 +116,9 @@
 
     },
     "Bugün" : {
+
+    },
+    "Bugün nasıl geçti?" : {
 
     },
     "Can sıkıntısı" : {
@@ -131,6 +149,9 @@
 
     },
     "Gün" : {
+
+    },
+    "Gün boyunca PM 2.5 değişimi" : {
 
     },
     "Günde" : {
@@ -272,6 +293,9 @@
     "Pakette" : {
 
     },
+    "PM 2.5, %@ mikrogram" : {
+
+    },
     "PM2.5" : {
 
     },
@@ -291,6 +315,9 @@
 
     },
     "Şiddet 1 ile 10 arasında olmalı (girilen: %lld)." : {
+
+    },
+    "Sigarasız geçen süre" : {
 
     },
     "Sıfırla" : {

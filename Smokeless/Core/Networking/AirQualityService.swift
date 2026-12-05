@@ -9,7 +9,7 @@ import Foundation
 
 /// Hava kalitesi getiren tipin protocol'ü. `QuoteService` ile aynı desen:
 /// `AirQualityStore` gerçek ağa değil buna bağımlı olacak.
-protocol AirQualityService: Sendable {
+nonisolated protocol AirQualityService: Sendable {
     func hourlyReport(latitude: Double, longitude: Double) async throws(NetworkError) -> [AirQualityPoint]
 }
 
@@ -151,7 +151,7 @@ nonisolated struct LiveAirQualityService: AirQualityService {
 
 // MARK: - Endpoint
 
-extension Endpoint where Response == [AirQualityPoint] {
+nonisolated extension Endpoint where Response == [AirQualityPoint] {
 
     static func airQuality(latitude: Double, longitude: Double) -> Self {
         Endpoint(

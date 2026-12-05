@@ -10,14 +10,16 @@ struct RootView: View {
 
     @State private var router = AppRouter()
 
-    /// "İstek geldi" sheet'i. Sekmelerden bağımsız, uygulamanın her yerinden
-    /// açılabilmesi gerektiği için kökte duruyor.
-    @State private var isLoggingCraving = false
+    /// Bildirime dokunulunca açılacak ekranı taşıyor (`SmokelessApp` koyuyor).
+    @Environment(AppDelegate.self) private var appDelegate
 
     /// Günün sözü. `RootView` sahibi, environment üzerinden dağıtılıyor —
     /// `AppRouter` ile aynı desen.
     @State private var motivation = MotivationStore()
     @State private var airQuality = AirQualityStore()
+    /// Bildirim izni ve planlama. Ayarlar izni buradan okuyor, `NotificationSync`
+    /// planı buradan yazıyor.
+    @State private var notifications = NotificationScheduler()
 
     var body: some View {
         TabView(selection: $router.selectedTab) {
@@ -36,13 +38,34 @@ struct RootView: View {
                 InsightsTab()
             }
         }
-        .modifier(TabBarChrome(isLoggingCraving: $isLoggingCraving))
-        .sheet(isPresented: $isLoggingCraving) {
+        .modifier(TabBarChrome())
+        // Bekleyen bildirimleri tercihlere, bırakma anına ve izne bağlı tutuyor.
+        // Scheduler'ı environment'tan okuduğu için `.environment(notifications)`'tan
+        // önce (içeride) duruyor.
+        .modifier(NotificationSync())
+        // "İstek geldi" sayfası sekmelerden bağımsız, uygulamanın her yerinden
+        // açılabiliyor; durumu router'da (bildirimden de açılabilsin diye).
+        .sheet(isPresented: $router.isLoggingCraving) {
             CravingLoggerView()
         }
         .environment(router)
         .environment(motivation)
         .environment(airQuality)
+        .environment(notifications)
+        // `smokeless://...` adresiyle açılış: Safari, başka bir uygulama ya da
+        // `simctl openurl`. Faz 12'de widget'a dokunmak da bu kapıdan geçecek.
+        // Tanınmayan adres sessizce yok sayılıyor.
+        .onOpenURL { url in
+            guard let link = DeepLink(url: url) else { return }
+            router.open(link)
+        }
+        // Bildirime dokunma. `initial: true`: uygulama kapalıyken dokunulduysa
+        // bağlantı bu view kurulmadan önce gelmiş olabilir; ilk değer de işleniyor.
+        .onChange(of: appDelegate.pendingLink, initial: true) { _, link in
+            guard let link else { return }
+            router.open(link)
+            appDelegate.pendingLink = nil
+        }
     }
 }
 
@@ -58,7 +81,6 @@ struct RootView: View {
 /// sarınca dallanma `TabView`'ın dışında kalıyor, kimliği bozulmuyor.
 private struct TabBarChrome: ViewModifier {
     @Environment(AppRouter.self) private var router
-    @Binding var isLoggingCraving: Bool
 
     func body(content: Content) -> some View {
         if #available(iOS 26.1, *) {
@@ -69,14 +91,14 @@ private struct TabBarChrome: ViewModifier {
                 // için `TabView`'ın kimliği bozulmuyor — koşulu dışarı alsaydık
                 // `_ConditionalContent` üretir, her geçişte sekmeler sıfırlanırdı.
                 .tabViewBottomAccessory(isEnabled: router.isAtRoot) {
-                    CravingButton { isLoggingCraving = true }
+                    CravingButton { router.isLoggingCraving = true }
                 }
         } else if #available(iOS 26.0, *) {
             // 26.0'da `isEnabled:` aşırı yüklemesi yok; accessory her ekranda görünür.
             content
                 .tabBarMinimizeBehavior(.onScrollDown)
                 .tabViewBottomAccessory {
-                    CravingButton { isLoggingCraving = true }
+                    CravingButton { router.isLoggingCraving = true }
                 }
         } else {
             // iOS 18–25: bottom accessory yok. Kendi yüzen butonumuzu güvenli alana
@@ -85,7 +107,7 @@ private struct TabBarChrome: ViewModifier {
             content
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if router.isAtRoot {
-                        CravingButton(showsBackground: true) { isLoggingCraving = true }
+                        CravingButton(showsBackground: true) { router.isLoggingCraving = true }
                             .padding(.horizontal, 20)
                             .padding(.bottom, 8)
                     }
@@ -95,5 +117,7 @@ private struct TabBarChrome: ViewModifier {
 }
 
 #Preview {
+    // Önizlemede `SmokelessApp` çalışmıyor; delegeyi environment'a biz koyuyoruz.
     RootView()
+        .environment(AppDelegate())
 }

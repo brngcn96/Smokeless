@@ -13,6 +13,11 @@ import SwiftData
 /// yönetimini `WindowGroup` yapıyor; bize sadece kök view'ı tarif etmek kalıyor.
 @main
 struct SmokelessApp: App {
+
+    /// UIKit'in `AppDelegate`'i. SwiftUI örneği kendisi kuruyor ve UIKit'e veriyor;
+    /// `@Observable` olduğu için environment'a da koyuyor.
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
+
     var body: some Scene {
         WindowGroup {
             RootView()

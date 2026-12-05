@@ -18,7 +18,7 @@ import Foundation
 /// bir katman eksilirdi. Ama store'un ihtiyacı `randomQuote()`; `send<R>(_:)`'in
 /// tamamı değil. Dar sözleşme (ISP) sayesinde katmanın altı baştan yazıldığı hâlde
 /// `MotivationStore`, `PreviewQuoteService` ve tüm store testleri **hiç değişmedi**.
-protocol QuoteService: Sendable {
+nonisolated protocol QuoteService: Sendable {
     func randomQuote() async throws(NetworkError) -> Quote
 }
 
@@ -51,7 +51,7 @@ nonisolated struct LiveQuoteService: QuoteService {
 /// `send`'in parametresi `Endpoint<Response>`, derleyici `.randomQuote`'u statik
 /// üyeler arasında bulup `Response`'u `Quote` olarak bağlıyor. SwiftUI'da `.leading`
 /// yazabilmenle aynı mekanizma.
-extension Endpoint where Response == Quote {
+nonisolated extension Endpoint where Response == Quote {
 
     static var randomQuote: Self {
         Endpoint(

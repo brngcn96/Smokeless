@@ -17,6 +17,7 @@ enum StorageKey {
     static let pricePerPack = "pref.pricePerPack"
     static let reminderEnabled = "pref.reminderEnabled"
     static let reminderMinutes = "pref.reminderMinutes"
+    static let milestoneNotificationsEnabled = "pref.milestoneNotificationsEnabled"
     static let cachedQuote = "cache.quote"
     static let cachedQuoteDay = "cache.quoteDay"
 }
@@ -29,4 +30,7 @@ enum StorageDefault {
     static let pricePerPack = 75.0
     static let reminderEnabled = false
     static let reminderMinutes = 20 * 60   // 20:00
+    /// Hatırlatıcı gibi kapalı başlıyor: bildirim izni kullanıcı bir anahtarı
+    /// açınca isteniyor, uygulama kendiliğinden sormuyor.
+    static let milestoneNotificationsEnabled = false
 }

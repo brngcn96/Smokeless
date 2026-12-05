@@ -63,7 +63,8 @@ enum InsightsRoute: Hashable {
 
 // MARK: - Router
 
-/// Uygulamanın navigasyon durumu: hangi sekme seçili ve her sekmenin yığınında ne var.
+/// Uygulamanın navigasyon durumu: hangi sekme seçili, her sekmenin yığınında ne var
+/// ve global "istek geldi" sayfası açık mı.
 ///
 /// `@Observable` sayesinde izleme keyPath bazında: yalnızca `journalPath`'i okuyan bir
 /// view, `todayPath` değiştiğinde yeniden çizilmiyor.
@@ -75,6 +76,11 @@ final class AppRouter {
     var todayPath: [TodayRoute] = []
     var journalPath: [JournalRoute] = []
     var insightsPath: [InsightsRoute] = []
+
+    /// "İstek geldi" sayfası. Eskiden `RootView`'da `@State`'ti; bir bildirimden
+    /// açılabilmesi gerekince router'a taşındı. Kural: kodla sürülmesi gereken
+    /// navigasyon durumu view'da değil, router'da yaşar.
+    var isLoggingCraving = false
 
     /// Seçili sekmenin kök ekranında mıyız?
     var isAtRoot: Bool {
@@ -95,7 +101,6 @@ final class AppRouter {
     }
 
     /// Sekmeyi değiştirip o sekmede bir ekrana gider.
-    /// Faz 7'de bildirim/widget'tan gelen deep link'ler tam olarak buradan geçecek.
     func show(_ route: TodayRoute) {
         selectedTab = .today
         todayPath.append(route)
@@ -105,9 +110,32 @@ final class AppRouter {
         selectedTab = .journal
         journalPath.append(route)
     }
-    
-    func show (_ route: InsightsRoute) {
+
+    func show(_ route: InsightsRoute) {
         selectedTab = .insights
         insightsPath.append(route)
+    }
+
+    /// Uygulamanın dışından gelen bir bağlantıyı açar: bildirim, widget, adres.
+    ///
+    /// Kullanıcı o anda uygulamanın herhangi bir yerinde olabilir. Bu yüzden önce
+    /// açık sayfa kapanıyor (yoksa yeni ekran sayfanın altında kalırdı) ve hedef
+    /// sekmenin yığını köke dönüyor (yoksa aynı ekran üst üste ikinci kez açılırdı).
+    func open(_ link: DeepLink) {
+        isLoggingCraving = false
+
+        switch link {
+        case .milestones:
+            popToRoot(.today)
+            show(TodayRoute.allMilestones)
+        case .airQuality:
+            popToRoot(.today)
+            show(TodayRoute.airQuality)
+        case .logCraving:
+            isLoggingCraving = true
+        case .journal:
+            popToRoot(.journal)
+            selectedTab = .journal
+        }
     }
 }
