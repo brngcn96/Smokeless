@@ -18,15 +18,30 @@ struct SmokelessApp: App {
     /// `@Observable` olduğu için environment'a da koyuyor.
     @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
+    /// Veritabanı. Görünüm ağacı kurulmadan önce, uygulama başlarken bir kez açılıyor.
+    private let container: ModelContainer
+
+    init() {
+        do {
+            container = try .smokeless()
+        } catch {
+            // Dosya açılamadıysa (göç başarısız, disk dolu) burada durmak, boş bir
+            // veritabanıyla devam edip kullanıcıya verisi silinmiş gibi göstermekten
+            // iyi. Hata mesajı çökme raporunda kalıyor.
+            fatalError("Veritabanı açılamadı: \(error)")
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
         }
-        // Veritabanını kurar ve `\.modelContext` environment değeri olarak tüm
-        // view ağacına dağıtır. `@Query` ve `@Environment(\.modelContext)` bunu
-        // kullanıyor — yani environment mekanizmasının bir örneği daha.
+        // Veritabanını `\.modelContext` environment değeri olarak tüm view ağacına
+        // dağıtır. `@Query` ve `@Environment(\.modelContext)` bunu kullanıyor.
         //
-        // Şema burada listelenen tiplerden çıkarılıyor; ayrı bir model dosyası yok.
-        .modelContainer(for: [CravingLog.self, QuitAttempt.self])
+        // Faz 9'a kadar burada `.modelContainer(for: [CravingLog.self, QuitAttempt.self])`
+        // vardı: şemayı tip listesinden çıkarıyordu ve sürüm bilgisi yoktu. Artık şema
+        // ve göç planı `ModelContainer.smokeless()` içinde.
+        .modelContainer(container)
     }
 }

@@ -15,11 +15,7 @@ enum SampleData {
 
     static let container: ModelContainer = {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
-        guard let container = try? ModelContainer(
-            for: CravingLog.self,
-            QuitAttempt.self,
-            configurations: configuration
-        ) else {
+        guard let container = try? ModelContainer.smokeless(configuration: configuration) else {
             fatalError("Örnek container kurulamadı")
         }
 

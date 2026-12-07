@@ -92,6 +92,11 @@ struct TodayView: View {
                         milestonesCard(now: context.date)
                     }
                 }
+                // Faz 9: bırakma günü fotoğrafı. Deneme `.task` içinde açılıyor, ilk
+                // çizimde henüz olmayabilir.
+                if let attempt = activeAttempt {
+                    QuitPhotoCard(attempt: attempt)
+                }
 
                 MotivationCard()
                 // // // // // // // // //

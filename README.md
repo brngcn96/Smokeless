@@ -223,6 +223,5 @@ xcodebuild test \
 - **No localisation.** UI strings are hard-coded Turkish, while system-formatted dates
   and chart axis labels follow the app language and render in English. A String Catalog
   is the fix.
-- **Notifications are not implemented.** The reminder toggle stores a preference only.
-- **No schema migration plan yet.** Adding a non-optional property to an existing model
-  will require a `SchemaMigrationPlan`.
+- **Schema migrations are versioned.** `SchemaV1` (frozen copies) → `SchemaV2` (quit-day
+  photo) via a lightweight stage. The next model change freezes V2 the same way.

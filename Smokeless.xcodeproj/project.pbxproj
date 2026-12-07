@@ -414,6 +414,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Smokeless/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Smokeless;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Bırakma günü fotoğrafını çekmek için kamerayı kullanır.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -464,6 +465,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Smokeless/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Smokeless;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Bırakma günü fotoğrafını çekmek için kamerayı kullanır.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

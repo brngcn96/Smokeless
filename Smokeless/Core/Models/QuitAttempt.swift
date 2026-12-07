@@ -23,6 +23,18 @@ final class QuitAttempt {
 
     var note: String
 
+    /// Bırakma günü fotoğrafı (Faz 9): küçültülmüş JPEG, yoksa `nil`.
+    ///
+    /// `.externalStorage`: büyük veri SQLite satırının içine değil, veritabanının
+    /// yanındaki ayrı bir dosyaya yazılıyor; satırda yalnızca dosyanın adı kalıyor.
+    /// Denemeler listelenirken fotoğraf baytları belleğe çekilmiyor. (Küçük veride
+    /// SwiftData yine satırın içinde tutabiliyor; karar ona ait.)
+    ///
+    /// İsteğe bağlı olduğu için 1. sürümden hafif göçle geliniyor: eski denemelerde
+    /// `nil`.
+    @Attribute(.externalStorage)
+    var photo: Data?
+
     /// Bu deneme sırasında yaşanan istekler.
     ///
     /// İlişkinin **çoklu ucu** burası. `@Relationship` bu property'ye takılıyor çünkü
