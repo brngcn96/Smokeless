@@ -43,8 +43,8 @@ struct TodayTab: View {
 struct TodayView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    
     /// Zoom geçişinin namespace'i. `TodayTab` sahibi, buraya parametre geliyor.
     ///
     /// `@Namespace` **burada tanımlanamaz**: `MilestonesView`'ın da aynı namespace'i
@@ -57,9 +57,21 @@ struct TodayView: View {
     @Query(sort: \QuitAttempt.startDate, order: .reverse)
     private var attempts: [QuitAttempt]
 
+    /// Pofi'nin duygusu için yalnızca **son** kayıt lazım. `fetchLimit: 1` ile
+    /// veritabanından tek satır geliyor; bütün günlüğü belleğe almıyoruz.
+    @Query(Self.latestLogDescriptor) private var latestLogs: [CravingLog]
+
     @AppStorage(StorageKey.cigarettesPerDay) private var cigarettesPerDay = StorageDefault.cigarettesPerDay
     @AppStorage(StorageKey.cigarettesPerPack) private var cigarettesPerPack = StorageDefault.cigarettesPerPack
     @AppStorage(StorageKey.pricePerPack) private var pricePerPack = StorageDefault.pricePerPack
+
+    /// İlk açılışta sayılar 0'dan başlayıp gerçek değerine kayıyor. Bir kez: sekmeler
+    /// arasında gidip gelince yeniden saymıyor (`@State` view yaşadıkça duruyor).
+    @State private var hasCountedUp = false
+
+    /// Son kutlanan taş. `CelebrationRecord` `RawRepresentable` (ham değeri `String`)
+    /// olduğu için `@AppStorage` onu doğrudan saklıyor; hiç kutlama yoksa `nil`.
+    @AppStorage(StorageKey.celebratedMilestone) private var celebrationRecord: CelebrationRecord?
 
     private var activeAttempt: QuitAttempt? {
         attempts.first(where: \.isActive)
@@ -78,137 +90,124 @@ struct TodayView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                // Saniyede bir yenilenen tek parça: büyük sayaç.
+            VStack(spacing: DS.Space.md) {
+                // Saniyede bir yenilenen tek parça: sayaç kartı. Kutlama kartı da
+                // burada, çünkü bir taş tam bu saniyede geçilebilir.
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    counterCard(now: context.date)
+                    VStack(spacing: DS.Space.md) {
+                        if let milestone = pendingCelebration(now: context.date) {
+                            celebrationCard(milestone, now: context.date)
+                                .transition(.pop)
+                        }
+                        counterCard(now: context.date)
+                    }
                 }
+                .entrance()
 
                 // Dakikada bir yeterli: para ve sigara sayısı saniyede gözle
                 // görülür şekilde değişmiyor. Gereksiz re-render = pil tüketimi.
                 TimelineView(.everyMinute) { context in
-                    VStack(spacing: 16) {
+                    VStack(spacing: DS.Space.md) {
                         statsRow(now: context.date)
                         milestonesCard(now: context.date)
                     }
                 }
+                .entrance(delay: 0.05)
+
+                MotivationCard()
+                    .entrance(delay: 0.1)
+
+                airQualityEntry
+                    .entrance(delay: 0.15)
+
                 // Faz 9: bırakma günü fotoğrafı. Deneme `.task` içinde açılıyor, ilk
                 // çizimde henüz olmayabilir.
                 if let attempt = activeAttempt {
                     QuitPhotoCard(attempt: attempt)
+                        .entrance(delay: 0.2)
                 }
-
-                MotivationCard()
-                // // // // // // // // //
-                Button {
-                    router.show(TodayRoute.airQuality)
-                } label: {
-                    Label("Hava kalitesi", systemImage: "aqi.medium")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .matchedTransitionSource(id: TodayRoute.airQuality, in: namespace)
-                }
-                .buttonStyle(.plain)
-                .cardSurface()
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.horizontal, DS.Layout.screenMargin)
+            .padding(.top, DS.Space.xs)
+            .padding(.bottom, DS.Space.xl)
         }
         .navigationTitle("Bugün")
-        .background(Color(.systemGroupedBackground))
+        .background(.bgGrouped)
         // Hiç deneme yoksa bir tane aç — sayacın başlayabilmesi için gerekli.
         .task {
             if activeAttempt == nil {
                 _ = QuitAttempt.activeOrNew(in: modelContext)
             }
         }
+        .task { await countUp() }
     }
 
     // MARK: - Parçalar
 
     private func counterCard(now: Date) -> some View {
-        VStack(spacing: 6) {
-            // `verbatim:` — marka adı çevrilmez. Literal bıraksaydık String Catalog
-            // bunu çevrilecek bir metin sanıp listeye alırdı ve bir çevirmen
-            // günün birinde "Dumansız" yazardı. Kasıtlı olarak dışarıda tutuyoruz.
-            Text(verbatim: "Smokeless")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            // Faz 7'ye kadar burada elle yazılmış bir `ElapsedFormatter` vardı: proje
-            // yalnızca `en` bildiği için sistem biçimlendirmesi "12 days" üretiyordu.
-            // `tr` desteklenen dil olunca o 40 satır gereksizleşti ve silindi.
-            //
-            // `maximumUnitCount: 2` → "12 gün 4 saat"; birimlerin adı, sırası ve
-            // sıfır olanların gizlenmesi artık Foundation'ın işi.
-            //
-            // `Text`'e `String` veriyoruz, `LocalizedStringKey` değil — metin zaten
-            // biçimlendirici tarafından yerelleştirilmiş halde geliyor.
-            Text(
-                Duration.seconds(calculator.elapsed(at: now)).formatted(
-                    .units(
-                        allowed: [.days, .hours, .minutes, .seconds],
-                        width: .wide,
-                        maximumUnitCount: 2
-                    )
-                )
-            )
-                // ⚠️ Burada `.system(size: 38, ...)` vardı — **sabit punto**.
-                // Dynamic Type'ı sonuna kadar açınca üstündeki "Smokeless" etiketi
-                // (`.subheadline`, ölçeklenen) sayaçtan daha büyük görünüyordu:
-                // ekranın en önemli sayısı ölçeklenmeyen tek metindi, hiyerarşi
-                // tersine dönüyordu.
-                //
-                // Metin stili tabanlı font (`.largeTitle`) kullanıcı ayarıyla
-                // ölçekleniyor; `minimumScaleFactor` ise çok büyük puntolarda
-                // satır kaydırmak yerine küçültüyor — "12 gün 6 saat" tek satırda
-                // kalmalı, ikiye bölünürse sayaç olmaktan çıkıyor.
-                .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .monospacedDigit()
-                // Rakamlar değişirken sayaç efekti verir.
-                .contentTransition(.numericText())
-                .animation(.snappy, value: calculator.elapsed(at: now))
-
-            if let attempt = activeAttempt {
-                Text("Son sigara: \(attempt.startDate.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.footnote)
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .cardSurface()
-        // Üç ayrı metin ("Smokeless", süre, "Son sigara: ...") tek öğede toplanıyor.
-        .accessibilityElement(children: .combine)
-        // Ama birleşik hâli "Smokeless 12 gün 6 saat Son sigara 27 Ağustos" diye
-        // okunurdu — marka adıyla başlayan anlamsız bir cümle. Etiketi biz veriyoruz.
-        .accessibilityLabel("Sigarasız geçen süre")
-        .accessibilityValue(
-            Text(
-                Duration.seconds(calculator.elapsed(at: now)).formatted(
-                    .units(allowed: [.days, .hours, .minutes], width: .wide, maximumUnitCount: 2)
-                )
-            )
+        CounterCard(
+            elapsed: calculator.elapsed(at: now),
+            countsUp: hasCountedUp,
+            mood: mood(now: now),
+            next: calculator.nextMilestone(at: now),
+            progress: calculator.progressToNextMilestone(at: now),
+            lastCigarette: activeAttempt?.startDate
         )
     }
 
-    /// İki kutu: geniş yazıda yan yana sığmıyorsa alt alta geçiyor.
+    /// Pofi'nin bugünkü duygusu. Kural saf ve testli (`PofiMood.current`); burada
+    /// yalnızca veritabanındaki son kaydı onun anladığı küçük tipe çeviriyoruz.
+    /// Kutlanmayı bekleyen bir taş varsa Pofi de kutluyor.
+    private func mood(now: Date) -> PofiMood {
+        let latest = latestLogs.first.map { PofiMood.RecentLog(date: $0.date, resisted: $0.resisted) }
+        return PofiMood.current(
+            hasNewMilestone: pendingCelebration(now: now) != nil,
+            latestLog: latest,
+            now: now
+        )
+    }
+
+    // MARK: - Kutlama
+
+    /// Kural saf ve testli (`MilestoneCelebration.pending`); burada yalnızca girdileri
+    /// topluyoruz. Deneme henüz açılmadıysa kutlanacak bir şey yok.
+    private func pendingCelebration(now: Date) -> HealthMilestone? {
+        guard let attempt = activeAttempt else { return nil }
+        return MilestoneCelebration.pending(
+            elapsed: calculator.elapsed(at: now),
+            quitDate: attempt.startDate,
+            record: celebrationRecord
+        )
+    }
+
+    private func celebrationCard(_ milestone: HealthMilestone, now: Date) -> some View {
+        CelebrationCard(
+            milestone: milestone,
+            cigarettesAvoided: calculator.cigarettesAvoided(at: now),
+            moneySaved: calculator.moneySaved(at: now)
+        ) {
+            guard let attempt = activeAttempt else { return }
+            // Kaydı yazmak kartı kaldırıyor: `pendingCelebration` artık `nil` dönüyor.
+            // `withAnimation` o kaldırmayı `.pop` geçişiyle oynatıyor.
+            withAnimation(reduceMotion ? nil : DS.Motion.bouncy) {
+                celebrationRecord = CelebrationRecord(quitDate: attempt.startDate, milestoneID: milestone.id)
+            }
+        }
+    }
+
+    /// İki kart: geniş yazıda yan yana sığmıyorsa alt alta geçiyor.
     ///
     /// `ViewThatFits` verdiğin seçenekleri sırayla dener ve **sığan ilkini** çizer.
     /// Elle `@Environment(\.dynamicTypeSize)` okuyup eşik koymaktan iyisi: eşik
-    /// cihaza, dile ve içeriğin uzunluğuna göre değişir — "₺918,75" ile "₺75,00"
-    /// aynı puntoda farklı yer kaplıyor. Kararı ölçüme bırakıyoruz.
+    /// cihaza, dile ve içeriğin uzunluğuna göre değişir. Kararı ölçüme bırakıyoruz.
     private func statsRow(now: Date) -> some View {
         ViewThatFits(in: .horizontal) {
-            glassGroup { HStack(spacing: 12) { statTiles(now: now) } }
-            glassGroup { VStack(spacing: 12) { statTiles(now: now) } }
+            glassGroup { HStack(spacing: DS.Space.md) { statCards(now: now) } }
+            glassGroup { VStack(spacing: DS.Space.md) { statCards(now: now) } }
         }
     }
-    
-    /// iOS 26'da iki kutuyu tek cam gövdede toplar.
+
+    /// iOS 26'da iki kartı tek cam gövdede toplar.
     ///
     /// `GlassEffectContainer` içindeki cam yüzeyler `spacing` mesafesinden
     /// yakınlaşınca birleşiyor — ayrı ayrı `.glassEffect()` uygulasaydın iki
@@ -216,67 +215,87 @@ struct TodayView: View {
     @ViewBuilder
     private func glassGroup<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: 12) { content() }
+            GlassEffectContainer(spacing: DS.Space.md) { content() }
         } else {
             content()
         }
     }
 
     @ViewBuilder
-    private func statTiles(now: Date) -> some View {
-        StatTile(
-            title: "Biriken",
-            value: calculator.moneySaved(at: now)
-                .formatted(.currency(code: Locale.current.currency?.identifier ?? "TRY")),
-            systemImage: "turkishlirasign.circle.fill"
+    private func statCards(now: Date) -> some View {
+        StatCard(
+            "Biriken",
+            value: hasCountedUp ? calculator.moneySaved(at: now) : 0,
+            format: .currency(code: Locale.current.currency?.identifier ?? "TRY")
+                .precision(.fractionLength(0)),
+            systemImage: "turkishlirasign.circle.fill",
+            tone: .accent
         )
-        StatTile(
-            title: "İçilmeyen",
-            value: calculator.cigarettesAvoided(at: now).formatted(),
-            systemImage: "nosign"
+        StatCard(
+            "İçilmeyen",
+            value: hasCountedUp ? Double(calculator.cigarettesAvoided(at: now)) : 0,
+            format: .number,
+            systemImage: "nosign",
+            tone: .craving
         )
     }
 
     private func milestonesCard(now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Kilometre taşları")
-                    .font(.headline)
-                Spacer()
-                // Rota ekleme burada: bir değeri yola ekliyoruz, SwiftUI
-                // `navigationDestination` eşleşmesini bulup ekranı kuruyor.
-                Button("Tümü") {
-                    router.show(TodayRoute.allMilestones)
-                }
-                .font(.subheadline)
-                // Geçişin **kaynağı**: hedef ekran bu öğeden büyüyerek açılacak.
-                .matchedTransitionSource(id: TodayRoute.allMilestones, in: namespace)
+        MilestonesCard(elapsed: calculator.elapsed(at: now)) {
+            // Rota ekleme burada: bir değeri yola ekliyoruz, SwiftUI
+            // `navigationDestination` eşleşmesini bulup ekranı kuruyor.
+            Button("Tümü") {
+                router.show(TodayRoute.allMilestones)
             }
-
-            if let next = calculator.nextMilestone(at: now) {
-                VStack(alignment: .leading, spacing: 6) {
-                    // `String(localized:)` ile önce çözüyoruz. Doğrudan
-                    // `\(next.title)` yazmak `LocalizedStringResource`'u
-                    // `LocalizedStringKey` içine gömmeye çalışır; çözülmüş metni
-                    // `%@` olarak geçirmek hem derlenir hem katalogda tek anahtar
-                    // bırakır: "Sıradaki: %@".
-                    Text("Sıradaki: \(String(localized: next.title))")
-                        .font(.subheadline.weight(.medium))
-                    ProgressView(value: calculator.progressToNextMilestone(at: now))
-                    Text(next.detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom, 30)
-            }
-
-            // Son geçilen üç taş, en yeniden eskiye.
-            ForEach(calculator.reachedMilestones(at: now).suffix(3).reversed()) { milestone in
-                MilestoneRow(milestone: milestone, isReached: true)
-            }
+            .font(.subheadline)
+            .tint(.accentDefault)
+            // Geçişin **kaynağı**: hedef ekran bu öğeden büyüyerek açılacak.
+            .matchedTransitionSource(id: TodayRoute.allMilestones, in: namespace)
         }
-        .padding(16)
-        .background(.background, in: .rect(cornerRadius: 20))
+    }
+
+    private var airQualityEntry: some View {
+        Button {
+            router.show(TodayRoute.airQuality)
+        } label: {
+            HStack(spacing: DS.Space.sm) {
+                IconTile("aqi.medium", tone: .air, size: .medium)
+                VStack(alignment: .leading, spacing: DS.Space.threeXS) {
+                    Text("Hava kalitesi")
+                        .font(.headline)
+                        .foregroundStyle(.labelPrimary)
+                    Text("Bugün dışarısı nasıl?")
+                        .font(.subheadline)
+                        .foregroundStyle(.labelSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.labelTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(DS.Layout.cardPadding)
+            .contentShape(.rect)
+            .cardSurface()
+            .matchedTransitionSource(id: TodayRoute.airQuality, in: namespace)
+        }
+        .buttonStyle(.pressable)
+    }
+
+    /// Sayıları 0'dan gerçek değerine bir kez kaydırır. Kısa bekleme şart: değer ilk
+    /// kareden önce değişirse SwiftUI'ın "önceki" değeri olmaz, kayma görünmez.
+    private func countUp() async {
+        guard !hasCountedUp else { return }
+        if !reduceMotion {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        hasCountedUp = true
+    }
+
+    private static var latestLogDescriptor: FetchDescriptor<CravingLog> {
+        var descriptor = FetchDescriptor<CravingLog>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        descriptor.fetchLimit = 1
+        return descriptor
     }
 }
 
@@ -287,72 +306,22 @@ struct MilestonesView: View {
     private var attempts: [QuitAttempt]
     let namespace: Namespace.ID
 
-
-    private var elapsed: TimeInterval {
-        guard let start = attempts.first(where: \.isActive)?.startDate else { return 0 }
-        return max(0, Date.now.timeIntervalSince(start))
-    }
-
     var body: some View {
-        List(HealthMilestone.all) { milestone in
-            MilestoneRow(milestone: milestone, isReached: milestone.after <= elapsed)
+        TimelineView(.everyMinute) { context in
+            let elapsed = elapsed(at: context.date)
+            List(HealthMilestone.all) { milestone in
+                MilestoneRow(milestone: milestone, state: milestone.state(elapsed: elapsed))
+                    .padding(.vertical, DS.Space.twoXS)
+            }
         }
         .navigationTitle("Kilometre Taşları")
         .navigationBarTitleDisplayMode(.inline)
         .navigationTransition(.zoom(sourceID: TodayRoute.allMilestones, in: namespace))
     }
-}
 
-// MARK: - Parçalar
-
-private struct StatTile: View {
-    let title: LocalizedStringKey
-    let value: String
-    let systemImage: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: systemImage)
-                .foregroundStyle(.tint)
-            Text(value)
-                .font(.title3.weight(.semibold))
-                .monospacedDigit()
-                .contentTransition(.numericText())
-                // "₺918,75" büyük puntoda kutuya sığmayıp ikiye bölünüyordu.
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                // Etiket "İçilmey/en" diye kırpılıyordu; kırpmak yerine sarsın.
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .cardSurface()
-        // VoiceOver için ikon + sayı + etiket üç ayrı öğe olarak okunuyordu.
-        // `.combine` bunları tek öğede toplar: "Biriken, 918,75 ₺".
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct MilestoneRow: View {
-    let milestone: HealthMilestone
-    let isReached: Bool
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: isReached ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(isReached ? .green : .secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(milestone.title)
-                    .font(.subheadline.weight(.medium))
-                Text(milestone.detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
+    private func elapsed(at now: Date) -> TimeInterval {
+        guard let start = attempts.first(where: \.isActive)?.startDate else { return 0 }
+        return max(0, now.timeIntervalSince(start))
     }
 }
 

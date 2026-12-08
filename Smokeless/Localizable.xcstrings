@@ -4,14 +4,50 @@
     "— %@" : {
 
     },
+    "“İçtim” de bir kayıttır; seriyi sıfırlamaz, örüntüyü görmene yardım eder." : {
+
+    },
+    "%@ · Şiddet %lld/10" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Şiddet %2$lld/10"
+          }
+        }
+      }
+    },
+    "%@ dumansız!" : {
+
+    },
+    "%@ dumansızım! Smokeless ile sigarayı bırakıyorum." : {
+
+    },
+    "%@ kaldı" : {
+
+    },
     "%@ sigarasız" : {
 
     },
-    "%lld" : {
-
+    "%@. Şimdiye kadar %lld sigara içmedin ve %@ biriktirdin." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. Şimdiye kadar %2$lld sigara içmedin ve %3$@ biriktirdin."
+          }
+        }
+      }
     },
-    "%lld / 10" : {
-
+    "%lld / %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
     },
     "%lld direnilen istek" : {
 
@@ -23,6 +59,9 @@
 
     },
     "%lld sigara" : {
+
+    },
+    "+1 direnç" : {
 
     },
     "1 ay" : {
@@ -82,16 +121,34 @@
     "Aşırı kötü" : {
 
     },
+    "Atla" : {
+
+    },
     "Ayarlar" : {
+
+    },
+    "Ayarlar'ı aç" : {
 
     },
     "Aylık" : {
 
     },
-    "Bildirimler henüz devrede değil; şimdilik yalnızca tercih kaydediliyor." : {
+    "Başka bir filtre seç ya da tüm kayıtlara dön." : {
+
+    },
+    "Bildirim izni kapalı. Smokeless'ın bildirim göndermesi için iOS Ayarları'nda izin ver." : {
+
+    },
+    "Bildirimler" : {
 
     },
     "Bilinmeyen bir hata oluştu." : {
+
+    },
+    "Bir isteği daha geride bıraktın. Her biri bir sonrakini kolaylaştırır." : {
+
+    },
+    "Bir istek geldiğinde “İstek geldi”ye dokun. Ne zaman, neden geldiğini birlikte görelim." : {
 
     },
     "Bir istek geldiyse günlüğüne ekle. Direndiğin her an sayılıyor." : {
@@ -103,13 +160,22 @@
     "Bırakma" : {
 
     },
+    "Bırakma günü fotoğrafı" : {
+
+    },
     "Bırakma zamanı" : {
 
     },
     "Bıraktığın gündeki tüketimini gir — hesaplamalar buna dayanıyor." : {
 
     },
-    "Bu filtreye uyan kayıt bulunamadı." : {
+    "Bıraktığın günün bir fotoğrafını ekle" : {
+
+    },
+    "Bu deneme için seçtiğin fotoğraf silinir. Galerideki asıl fotoğrafa dokunulmaz." : {
+
+    },
+    "Bu filtrede kayıt yok" : {
 
     },
     "Bu kayıt silinmiş olabilir." : {
@@ -118,13 +184,22 @@
     "Bugün" : {
 
     },
+    "Bugün dışarısı nasıl?" : {
+
+    },
     "Bugün nasıl geçti?" : {
 
     },
     "Can sıkıntısı" : {
 
     },
+    "Çok güçlü" : {
+
+    },
     "Çok kötü" : {
+
+    },
+    "Devam et" : {
 
     },
     "Diğer" : {
@@ -133,10 +208,16 @@
     "Direndim" : {
 
     },
+    "Direndim %lld" : {
+
+    },
     "Direnme" : {
 
     },
     "Dolaşım ve akciğer kapasitesi düzelir" : {
+
+    },
+    "Dün" : {
 
     },
     "En sık görülenden aza" : {
@@ -148,6 +229,27 @@
     "Filtre" : {
 
     },
+    "Fotoğraf çek" : {
+
+    },
+    "Fotoğraf eklenemedi" : {
+
+    },
+    "Fotoğraf kaldırılsın mı?" : {
+
+    },
+    "Fotoğraf seçenekleri" : {
+
+    },
+    "Fotoğrafı kaldır" : {
+
+    },
+    "Galeriden seç" : {
+
+    },
+    "Geçildi" : {
+
+    },
     "Gün" : {
 
     },
@@ -157,13 +259,16 @@
     "Günde" : {
 
     },
+    "Günlüğün boş" : {
+
+    },
     "Günlük" : {
 
     },
     "Günlük hatırlatıcı" : {
 
     },
-    "Günlük istek sayısı" : {
+    "Günlük istek sayısı · Ayrıntı için bir güne basılı tut" : {
 
     },
     "Günün sözü" : {
@@ -172,13 +277,19 @@
     "Güvenli bağlantı kurulamadı. Kurumsal ağ, VPN veya güvenlik duvarı araya giriyor olabilir." : {
 
     },
-    "Hatırlatıcı" : {
+    "Hafif" : {
 
     },
     "Hava kalitesi" : {
 
     },
     "Hava Kalitesi" : {
+
+    },
+    "Hazır ol" : {
+
+    },
+    "Henüz değil" : {
 
     },
     "Henüz veri yok" : {
@@ -190,6 +301,9 @@
     "İçtim" : {
 
     },
+    "İçtim %lld" : {
+
+    },
     "İnternet bağlantısı yok." : {
 
     },
@@ -199,13 +313,16 @@
     "İstek" : {
 
     },
+    "İstek dalga gibidir; birkaç dakikada geçer." : {
+
+    },
     "İstek geldi" : {
 
     },
     "İstek iptal edildi." : {
 
     },
-    "İstek kaydettikçe burada grafikler oluşacak." : {
+    "İstek kaydettikçe burada örüntülerin belirecek: hangi gün, neyle, ne kadar güçlü." : {
 
     },
     "İstek Kaydı" : {
@@ -220,6 +337,9 @@
     "Kahve" : {
 
     },
+    "Kaldır" : {
+
+    },
     "Kalp hastalığı riski yarıya iner" : {
 
     },
@@ -229,16 +349,25 @@
     "Kandaki karbonmonoksit yarıya iner" : {
 
     },
+    "Kapat" : {
+
+    },
     "Kaydet" : {
+
+    },
+    "Kaydettin" : {
 
     },
     "Kayıt bulunamadı" : {
 
     },
-    "Kayıt yok" : {
+    "Kazancın" : {
 
     },
-    "Kazancın" : {
+    "Kilometre taşı" : {
+
+    },
+    "Kilometre taşı bildirimi, vücudun bir sonraki eşiğe ulaştığı anda gelir." : {
 
     },
     "Kilometre taşları" : {
@@ -262,6 +391,19 @@
     "Ne tetikledi?" : {
 
     },
+    "Nefes %lld / %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nefes %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Nefes al" : {
+
+    },
     "Nikotin vücuttan tamamen atılır" : {
 
     },
@@ -281,6 +423,9 @@
     "Öksürük ve nefes darlığı azalır" : {
 
     },
+    "Olur böyle. Bir sonrakinde birlikteyiz." : {
+
+    },
     "Ort. şiddet" : {
 
     },
@@ -291,6 +436,9 @@
 
     },
     "Pakette" : {
+
+    },
+    "Paylaş" : {
 
     },
     "PM 2.5, %@ mikrogram" : {
@@ -311,16 +459,25 @@
     "Sayı" : {
 
     },
+    "Seçilen dosya okunamadı. Başka bir fotoğraf dene." : {
+
+    },
     "Şiddet" : {
 
     },
     "Şiddet 1 ile 10 arasında olmalı (girilen: %lld)." : {
 
     },
+    "Sigarasız" : {
+
+    },
     "Sigarasız geçen süre" : {
 
     },
     "Sıfırla" : {
+
+    },
+    "Sıradaki" : {
 
     },
     "Sıradaki: %@" : {
@@ -350,6 +507,9 @@
     "Sunucu zamanında yanıt vermedi." : {
 
     },
+    "Tamam" : {
+
+    },
     "Tarih" : {
 
     },
@@ -377,6 +537,9 @@
     "Tümü" : {
 
     },
+    "Tut" : {
+
+    },
     "Vazgeç" : {
 
     },
@@ -386,13 +549,19 @@
     "Yanıt beklenen biçimde değil." : {
 
     },
+    "Yavaşça ver" : {
+
+    },
     "Yemek sonrası" : {
 
     },
     "Yıllık" : {
 
     },
-    "Yükleniyor…" : {
+    "Yola başladığın günü unutma" : {
+
+    },
+    "Yükleniyor" : {
 
     },
     "Zaman" : {

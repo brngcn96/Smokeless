@@ -126,8 +126,11 @@ final class AppRouter {
 
         switch link {
         case .milestones:
+            // Kilometre taşı bildirimi Bugün'ün köküne açılıyor: kutlanmayı bekleyen
+            // taş varsa kutlama kartı en üstte duruyor (Faz 10 Parça 8). Eskiden
+            // tüm taşların listesine gidiyordu; liste "Tümü"den hâlâ bir dokunuş uzakta.
             popToRoot(.today)
-            show(TodayRoute.allMilestones)
+            selectedTab = .today
         case .airQuality:
             popToRoot(.today)
             show(TodayRoute.airQuality)

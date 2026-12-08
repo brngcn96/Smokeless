@@ -55,17 +55,28 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            quitSection
-            habitSection
-            projectionSection
-            notificationSection
-            #if DEBUG
-            developerSection
-            #endif
-            dangerSection
+            // `Group` burada görünür bir şey çizmiyor; içindeki her satıra aynı
+            // modifier'ı tek seferde uygulamanın yolu.
+            Group {
+                quitSection
+                habitSection
+                projectionSection
+                notificationSection
+                #if DEBUG
+                developerSection
+                #endif
+                dangerSection
+            }
+            .listRowBackground(Color.bgGroupedSecondary)
         }
         .navigationTitle("Ayarlar")
         .navigationBarTitleDisplayMode(.inline)
+        // Form'un kendi sistem gri zeminini gizleyip tasarım sisteminin
+        // gruplu zeminini koyuyoruz; satırlar `bgGroupedSecondary` kartlar.
+        .scrollContentBackground(.hidden)
+        .background(.bgGrouped)
+        // Toggle, Stepper, DatePicker ve butonlar marka rengini buradan alıyor.
+        .tint(.accentDefault)
         // Hiç deneme yoksa bir tane aç.
         .task {
             if activeAttempt == nil {
@@ -81,11 +92,12 @@ struct SettingsView: View {
     private var quitSection: some View {
         Section {
             DatePicker(
-                "Bırakma zamanı",
                 selection: quitDate,
                 in: ...Date.now,
                 displayedComponents: [.date, .hourAndMinute]
-            )
+            ) {
+                RowLabel("Bırakma zamanı", systemImage: "flag.fill", tone: .accent)
+            }
         } header: {
             Text("Bırakma")
         } footer: {
@@ -95,19 +107,17 @@ struct SettingsView: View {
 
     private var habitSection: some View {
         Section {
+            // Stepper'ın etiketinde `LabeledContent` + `Label` dikey diziliyordu
+            // (ikon başlığın üstüne çıkıyordu); düz bir HStack satırı tek hatta tutuyor.
             Stepper(value: $cigarettesPerDay, in: 1...80) {
-                LabeledContent("Günde") {
-                    Text("\(cigarettesPerDay) sigara")
-                }
+                stepperLabel("Günde", systemImage: "flame.fill", tone: .craving, value: cigarettesPerDay)
             }
 
             Stepper(value: $cigarettesPerPack, in: 1...50) {
-                LabeledContent("Pakette") {
-                    Text("\(cigarettesPerPack) sigara")
-                }
+                stepperLabel("Pakette", systemImage: "shippingbox.fill", tone: .neutral, value: cigarettesPerPack)
             }
             
-            LabeledContent("Paket fiyatı") {
+            LabeledContent {
                 TextField(
                     "Paket fiyatı",
                     value: $pricePerPack,
@@ -116,6 +126,8 @@ struct SettingsView: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .labelsHidden()
+            } label: {
+                RowLabel("Paket fiyatı", systemImage: "banknote.fill", tone: .milestone)
             }
         } header: {
             Text("Alışkanlığın")
@@ -126,26 +138,54 @@ struct SettingsView: View {
 
     private var projectionSection: some View {
         Section("Kazancın") {
-            LabeledContent("Günlük", value: dailyCost.formatted(.currency(code: currencyCode)))
-            LabeledContent("Aylık", value: (dailyCost * 30.44).formatted(.currency(code: currencyCode)))
-            LabeledContent("Yıllık", value: (dailyCost * 365.25).formatted(.currency(code: currencyCode)))
+            projectionRow("Günlük", systemImage: "sun.max.fill", amount: dailyCost)
+            projectionRow("Aylık", systemImage: "calendar", amount: dailyCost * 30.44)
+            projectionRow("Yıllık", systemImage: "sparkles", amount: dailyCost * 365.25)
         }
         .monospacedDigit()
     }
 
+    private func stepperLabel(_ title: LocalizedStringKey, systemImage: String, tone: DS.Tone, value: Int) -> some View {
+        let count = Text("\(value) sigara")
+            .foregroundStyle(.labelSecondary)
+            .monospacedDigit()
+        // Büyük yazıda yan yana sığmazsa değer başlığın altına iner.
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                RowLabel(title, systemImage: systemImage, tone: tone)
+                Spacer(minLength: DS.Space.xs)
+                count
+            }
+            VStack(alignment: .leading, spacing: DS.Space.twoXS) {
+                RowLabel(title, systemImage: systemImage, tone: tone)
+                count
+            }
+        }
+    }
+
+    private func projectionRow(_ title: LocalizedStringKey, systemImage: String, amount: Double) -> some View {
+        LabeledContent {
+            Text(amount, format: .currency(code: currencyCode))
+        } label: {
+            RowLabel(title, systemImage: systemImage, tone: .accent)
+        }
+    }
+
     private var notificationSection: some View {
         Section {
-            Toggle("Günlük hatırlatıcı", isOn: $reminderEnabled.animation())
-
-            if reminderEnabled {
-                DatePicker(
-                    "Saat",
-                    selection: reminderTime,
-                    displayedComponents: .hourAndMinute
-                )
+            Toggle(isOn: $reminderEnabled.animation()) {
+                RowLabel("Günlük hatırlatıcı", systemImage: "bell.fill", tone: .journal)
             }
 
-            Toggle("Kilometre taşları", isOn: $milestoneNotificationsEnabled.animation())
+            if reminderEnabled {
+                DatePicker(selection: reminderTime, displayedComponents: .hourAndMinute) {
+                    RowLabel("Saat", systemImage: "clock.fill", tone: .neutral)
+                }
+            }
+
+            Toggle(isOn: $milestoneNotificationsEnabled.animation()) {
+                RowLabel("Kilometre taşları", systemImage: "flag.checkered", tone: .milestone)
+            }
 
             if isPermissionBlocking {
                 Button("Ayarlar'ı aç", action: openNotificationSettings)
@@ -348,6 +388,33 @@ struct SettingsView: View {
         reminderEnabled = StorageDefault.reminderEnabled
         reminderMinutes = StorageDefault.reminderMinutes
         milestoneNotificationsEnabled = StorageDefault.milestoneNotificationsEnabled
+    }
+}
+
+// MARK: - Satır etiketi
+
+/// Figma "List Row": solda küçük renkli ikon karosu, yanında başlık. iOS Ayarlar
+/// uygulamasındaki düzen. `Label` olarak kurduk ki Form onu satır etiketi olarak
+/// tanısın: hizalama, separator girintisi ve VoiceOver metni (yalnızca başlık)
+/// kendiliğinden doğru geliyor.
+private struct RowLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+    let tone: DS.Tone
+
+    init(_ title: LocalizedStringKey, systemImage: String, tone: DS.Tone) {
+        self.title = title
+        self.systemImage = systemImage
+        self.tone = tone
+    }
+
+    var body: some View {
+        Label {
+            Text(title)
+                .foregroundStyle(.labelPrimary)
+        } icon: {
+            IconTile(systemImage, tone: tone, size: .small)
+        }
     }
 }
 

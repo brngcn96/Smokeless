@@ -33,44 +33,51 @@ struct QuitPhotoCard: View {
     @State private var isShowingError = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DS.Space.sm) {
             if let image = photoImage {
                 image
                     .resizable()
                     .scaledToFill()
                     .frame(maxWidth: .infinity)
                     .frame(height: 220)
-                    .clipShape(.rect(cornerRadius: 14))
+                    // Kartın içindeki görsel: kartın köşesinden (20) bir kademe küçük.
+                    .clipShape(.rect(cornerRadius: DS.Radius.md))
                     .accessibilityLabel("Bırakma günü fotoğrafı")
             } else {
                 emptyState
             }
 
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: DS.Space.xs) {
                 Text("Yola başladığın günü unutma")
                     .font(.headline)
-                Spacer(minLength: 8)
+                    .foregroundStyle(.labelPrimary)
+                Spacer(minLength: DS.Space.xs)
                 if attempt.photo != nil {
                     optionsMenu {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.title3)
+                        Image(systemName: "ellipsis")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(.accentDefault)
+                            .frame(width: DS.Size.hitTarget, height: DS.Size.hitTarget)
+                            .contentShape(.rect)
                     }
+                    // Görünen ikon küçük, dokunma alanı 44; satırı büyütmesin.
+                    .padding(.vertical, -DS.Space.sm)
                     .accessibilityLabel("Fotoğraf seçenekleri")
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(.background, in: .rect(cornerRadius: 20))
+        .padding(DS.Layout.cardPadding)
+        .cardSurface()
         .overlay {
             if isProcessing {
                 ProgressView()
                     .controlSize(.large)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.ultraThinMaterial, in: .rect(cornerRadius: 20))
+                    .background(.ultraThinMaterial, in: .rect(cornerRadius: DS.Radius.lg))
             }
         }
-        .animation(.snappy, value: attempt.photo)
+        .animation(DS.Motion.smooth, value: attempt.photo)
         // Galeri. Sistem seçicisi yalnızca seçilen fotoğrafı veriyor, kütüphanenin
         // tamamına erişim istemiyor; o yüzden izin metni gerekmiyor.
         //
@@ -127,17 +134,19 @@ struct QuitPhotoCard: View {
     /// Fotoğraf yokken: ne işe yaradığını anlatan çağrı ve seçenekler.
     private var emptyState: some View {
         optionsMenu {
-            VStack(spacing: 8) {
-                Image(systemName: "photo.badge.plus")
-                    .font(.largeTitle)
-                Text("Bıraktığın günün bir fotoğrafını ekle")
-                    .font(.subheadline)
+            VStack(spacing: DS.Space.xs) {
+                Image(.seedling)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 72, height: 72)
+                Label("Bıraktığın günün bir fotoğrafını ekle", systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.accentOnSubtle)
                     .multilineTextAlignment(.center)
             }
-            .foregroundStyle(.tint)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 32)
-            .background(.tint.opacity(0.08), in: .rect(cornerRadius: 14))
+            .padding(.vertical, DS.Space.xl)
+            .background(.accentSubtle, in: .rect(cornerRadius: DS.Radius.md))
         }
         .buttonStyle(.plain)
     }
@@ -201,7 +210,7 @@ struct QuitPhotoCard: View {
 
 #Preview("Fotoğrafsız") {
     QuitPhotoCard(attempt: QuitAttempt())
-        .padding()
-        .background(Color(.systemGroupedBackground))
+        .padding(DS.Layout.screenMargin)
+        .background(.bgGrouped)
         .modelContainer(SampleData.container)
 }

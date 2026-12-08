@@ -56,10 +56,12 @@ struct JournalView: View {
 struct JournalList: View {
     @Query private var logs: [CravingLog]
     @Environment(\.modelContext) private var context
+    private let filter: JournalFilter
 
     /// `@Query`'yi elle kurmanın yolu: alt çizgili yazımla property wrapper'ın
     /// **kendisine** atıyoruz. `logs` sarılmış değer, `_logs` decoratornın kendisi.
     init(filter: JournalFilter) {
+        self.filter = filter
         _logs = Query(
             filter: filter.predicate,
             sort: \CravingLog.date,
@@ -68,29 +70,57 @@ struct JournalList: View {
     }
 
     var body: some View {
-        List {
-            ForEach(logs) { log in
-                NavigationLink(value: JournalRoute.entry(id: log.persistentModelID)) {
-                    JournalRow(log: log)
+        // Saat, tarih değişince başlıklar ("Bugün" → "Dün") güncellensin diye.
+        TimelineView(.everyMinute) { context in
+            List {
+                ForEach(JournalSections.group(logs, date: \.date), id: \.day) { section in
+                    Section(JournalSections.title(for: section.day, now: context.date)) {
+                        ForEach(section.items) { log in
+                            NavigationLink(value: JournalRoute.entry(id: log.persistentModelID)) {
+                                JournalRow(log: log)
+                            }
+                            .listRowBackground(Color.bgGroupedSecondary)
+                        }
+                        // Bölümün kendi indeksleri geliyor; o bölümün dizisinden siliyoruz.
+                        .onDelete { offsets in delete(offsets, from: section.items) }
+                    }
                 }
             }
-            .onDelete(perform: delete)
         }
+        .scrollContentBackground(.hidden)
+        .background(.bgGrouped)
         .overlay {
             if logs.isEmpty {
-                ContentUnavailableView(
-                    "Kayıt yok",
-                    systemImage: "book.pages",
-                    description: Text("Bu filtreye uyan kayıt bulunamadı.")
-                )
+                emptyState
             }
+        }
+        // Silinince orta şiddette tek bir dokunuş. Yalnızca sayı **azalınca**: yeni
+        // kayıt eklenince titremesin.
+        .sensoryFeedback(.entryDeleted, trigger: logs.count) { old, new in new < old }
+    }
+
+    /// Hiç kayıt yoksa Pofi davet ediyor; filtre boş bıraktıysa yalnızca bilgi veriyor.
+    @ViewBuilder private var emptyState: some View {
+        if filter == .all {
+            EmptyState(
+                "Günlüğün boş",
+                message: "Bir istek geldiğinde “İstek geldi”ye dokun. Ne zaman, neden geldiğini birlikte görelim.",
+                artwork: .pofi(.happy)
+            )
+        } else {
+            EmptyState(
+                "Bu filtrede kayıt yok",
+                message: "Başka bir filtre seç ya da tüm kayıtlara dön.",
+                systemImage: "line.3.horizontal.decrease.circle",
+                tone: .neutral
+            )
         }
     }
 
-    private func delete(_ offsets: IndexSet) {
+    private func delete(_ offsets: IndexSet, from items: [CravingLog]) {
         // Silme `context`'te işaretleniyor; SwiftData kaydetmeyi kendisi yönetiyor.
         for index in offsets {
-            context.delete(logs[index])
+            context.delete(items[index])
         }
     }
 }
@@ -170,29 +200,49 @@ struct JournalEntryView: View {
 
 // MARK: - Parçalar
 
+/// Günlük satırı. Figma › Lists & Cards › Journal Entry Row.
+///
+/// Sonuç yargılamadan gösteriliyor: "Direndim" yeşil rozet, "İçtim" nötr rozet;
+/// kırmızı yok. Renk tek başına anlam taşımıyor: ikon ve rozet metni de söylüyor.
 private struct JournalRow: View {
     let log: CravingLog
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Erişilebilirlik boyutlarında yan yana sığmıyor; aynı çocuklar alt alta
+    /// diziliyor. `AnyLayout` kimliği koruduğu için geçiş animasyonlu, state kaybolmuyor.
+    private var layout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Space.xs))
+            : AnyLayout(HStackLayout(spacing: DS.Space.sm))
+    }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: log.resisted ? "shield.fill" : "flame.fill")
-                .foregroundStyle(log.resisted ? .green : .orange)
-                .frame(width: 24)
+        layout {
+            IconTile(
+                log.resisted ? "checkmark.shield.fill" : "flame.fill",
+                tone: log.resisted ? .accent : .craving,
+                size: .medium
+            )
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DS.Space.threeXS) {
                 Text(log.trigger.title)
-                    .font(.subheadline.weight(.medium))
-                Text(log.date, format: .dateTime.day().month(.abbreviated).hour().minute())
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.body)
+                    .foregroundStyle(.labelPrimary)
+                Text("\(log.date.formatted(date: .omitted, time: .shortened)) · Şiddet \(log.intensity)/10")
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(.labelSecondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 0)
-
-            Text("\(log.intensity)")
-                .font(.callout.monospacedDigit().weight(.semibold))
-                .foregroundStyle(.secondary)
+            if log.resisted {
+                Badge("Direndim", tone: .accent)
+            } else {
+                Badge("İçtim", tone: .neutral)
+            }
         }
+        .padding(.vertical, DS.Space.twoXS)
+        .accessibilityElement(children: .combine)
     }
 }
 

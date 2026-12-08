@@ -108,8 +108,8 @@ private struct TabBarChrome: ViewModifier {
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if router.isAtRoot {
                         CravingButton(showsBackground: true) { router.isLoggingCraving = true }
-                            .padding(.horizontal, 20)
-                            .padding(.bottom, 8)
+                            .padding(.horizontal, DS.Space.lg)
+                            .padding(.bottom, DS.Space.xs)
                     }
                 }
         }

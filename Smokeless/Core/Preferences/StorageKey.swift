@@ -18,6 +18,10 @@ enum StorageKey {
     static let reminderEnabled = "pref.reminderEnabled"
     static let reminderMinutes = "pref.reminderMinutes"
     static let milestoneNotificationsEnabled = "pref.milestoneNotificationsEnabled"
+    /// Son kutlanan kilometre taşı ve hangi bırakma için (`CelebrationRecord`).
+    /// Tercih değil durum; "ayarları sıfırla" ona dokunmuyor — bırakma tarihi
+    /// değişince kayıt zaten geçersiz kalıyor.
+    static let celebratedMilestone = "state.celebratedMilestone"
     static let cachedQuote = "cache.quote"
     static let cachedQuoteDay = "cache.quoteDay"
 }
