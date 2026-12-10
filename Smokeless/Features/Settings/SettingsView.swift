@@ -21,6 +21,8 @@ struct SettingsView: View {
     @AppStorage(StorageKey.cigarettesPerDay) private var cigarettesPerDay = StorageDefault.cigarettesPerDay
     @AppStorage(StorageKey.cigarettesPerPack) private var cigarettesPerPack = StorageDefault.cigarettesPerPack
     @AppStorage(StorageKey.pricePerPack) private var pricePerPack = StorageDefault.pricePerPack
+    /// Kurulumdaki "Ne zamandır içiyordun?" (Faz 11 Parça 5). Enum ham değeriyle saklanıyor.
+    @AppStorage(StorageKey.smokingHistory) private var smokingHistory = StorageDefault.smokingHistory
     @AppStorage(StorageKey.reminderEnabled) private var reminderEnabled = StorageDefault.reminderEnabled
     @AppStorage(StorageKey.reminderMinutes) private var reminderMinutes = StorageDefault.reminderMinutes
     @AppStorage(StorageKey.milestoneNotificationsEnabled)
@@ -42,6 +44,8 @@ struct SettingsView: View {
     @State private var summary: CravingSummary?
     #if DEBUG
     @State private var pendingNotifications: [String] = []
+    /// "Tanıtımı yeniden göster" bayrağı kapatıyor; `RootView`'daki tanıtım katmanı geliyor.
+    @AppStorage(StorageKey.onboardingCompleted) private var onboardingCompleted = false
     #endif
 
     /// Bırakma tarihi artık `@AppStorage`'da değil, `QuitAttempt` modelinde.
@@ -129,10 +133,20 @@ struct SettingsView: View {
             } label: {
                 RowLabel("Paket fiyatı", systemImage: "banknote.fill", tone: .milestone)
             }
+
+            // Form içinde radio yerine sistemin seçicisi: satırın sağında seçili değer,
+            // dokununca menü (`RadioGroup` belgesindeki ayrım).
+            Picker(selection: $smokingHistory) {
+                ForEach(SmokingHistory.allCases) { history in
+                    Text(history.title).tag(history)
+                }
+            } label: {
+                RowLabel("Sigara geçmişi", systemImage: "hourglass", tone: .air)
+            }
         } header: {
             Text("Alışkanlığın")
         } footer: {
-            Text("Bıraktığın gündeki tüketimini gir — hesaplamalar buna dayanıyor.")
+            Text("Bıraktığın gündeki tüketimini gir — hesaplamalar buna dayanıyor. Sigara geçmişin, Bugün’deki isli Pofi’nin başlangıç rengini belirler.")
         }
     }
 
@@ -246,6 +260,11 @@ struct SettingsView: View {
                 LabeledContent("Kayıt", value: summary.total.formatted())
                 LabeledContent("Direnme", value: summary.resistanceRate.formatted(.percent.precision(.fractionLength(0))))
                 LabeledContent("Ort. şiddet", value: summary.averageIntensity.formatted(.number.precision(.fractionLength(1))))
+            }
+
+            // Akış kayıtlı değerlerden başlıyor; "Atla" denen adım hiçbir şeyi değiştirmiyor.
+            Button("Tanıtımı yeniden göster") {
+                onboardingCompleted = false
             }
 
             Button("5 sn sonra deneme bildirimi") {
@@ -385,6 +404,7 @@ struct SettingsView: View {
         cigarettesPerDay = StorageDefault.cigarettesPerDay
         cigarettesPerPack = StorageDefault.cigarettesPerPack
         pricePerPack = StorageDefault.pricePerPack
+        smokingHistory = StorageDefault.smokingHistory
         reminderEnabled = StorageDefault.reminderEnabled
         reminderMinutes = StorageDefault.reminderMinutes
         milestoneNotificationsEnabled = StorageDefault.milestoneNotificationsEnabled

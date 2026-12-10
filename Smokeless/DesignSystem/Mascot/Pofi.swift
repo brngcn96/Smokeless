@@ -19,6 +19,14 @@ import SwiftUI
 /// Süs: VoiceOver'da gizli, anlamı yanındaki metin taşır. Reduce Motion açıkken ya da
 /// `breathes: false` ile durağan (nefes verilmiş hâl). Boyut 64 (satır), 120 (kart,
 /// boş durum), 160 (tanıtım); çizim her boyutta vektör.
+///
+/// İsli Pofi (Faz 11 Parça 5): `soot` 0'dan büyükse renkler kömür grisine karışır ve
+/// loblarda is lekeleri belirir. Sigara geçmişine göre isli başlayıp 3 ayda pembeleşen
+/// hâl (`LungRecovery`); yüzen butonda ve penceresinde.
+///
+/// ```swift
+/// Pofi(size: 140, soot: 0.6)
+/// ```
 struct Pofi: View {
     var mood: PofiMood = .happy
     var size: CGFloat = 120
@@ -26,29 +34,34 @@ struct Pofi: View {
     /// Verilirse Pofi kendi ritmiyle değil bu fazla nefes alır: "Benimle nefes al"
     /// adımında ekrandaki "Nefes al / Tut / Ver" yazısıyla aynı anda kalsın diye.
     var phase: BreathPhase? = nil
+    /// İs: 0 bugünkü pembe Pofi, 1 en isli (10+ yıl içmiş birinin bıraktığı an).
+    /// Değişince renk `DS.Motion.smooth` ile geçer.
+    var soot: Double = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        let palette = PofiPalette(soot: soot)
         Group {
             if let phase, breathes && !reduceMotion {
                 // Fazı dışarıdan gelen değer belirliyor; geçişi o fazın eğrisi.
-                PofiFigure(mood: mood, pose: .pose(for: phase), size: size)
+                PofiFigure(mood: mood, pose: .pose(for: phase), size: size, palette: palette)
                     .animation(phase.animation, value: phase)
             } else if breathes && !reduceMotion {
                 // Fazları sırayla, sonsuza kadar gezer; her faza o fazın animasyonuyla
                 // geçer ve animasyon bitince sıradakine geçer.
                 PhaseAnimator(BreathPhase.allCases) { phase in
-                    PofiFigure(mood: mood, pose: .pose(for: phase), size: size)
+                    PofiFigure(mood: mood, pose: .pose(for: phase), size: size, palette: palette)
                 } animation: { phase in
                     phase.animation
                 }
             } else {
-                PofiFigure(mood: mood, pose: .exhale, size: size)
+                PofiFigure(mood: mood, pose: .exhale, size: size, palette: palette)
             }
         }
         .frame(width: size, height: size)
         .animation(DS.Motion.smooth, value: mood)
+        .animation(DS.Motion.smooth, value: palette)
         .accessibilityHidden(true)
     }
 }
@@ -73,8 +86,10 @@ private struct PofiFigure: View {
     let pose: PofiPose
     let size: CGFloat
 
+    /// Renkler; isli Pofi'de kömür grisine karışmış hâlleri.
+    let palette: PofiPalette
+
     private typealias G = PofiGeometry
-    private typealias C = PofiGeometry.Palette
 
     private var k: CGFloat { size / 160 }
 
@@ -87,7 +102,7 @@ private struct PofiFigure: View {
             arms
                 .modifier(BodyScale(pose: pose))
 
-            PofiPath(G.feet).fill(C.pinkDark)
+            PofiPath(G.feet).fill(palette.pinkDark)
 
             trachea
                 .offset(y: pose.tracheaOffset * k)
@@ -96,14 +111,15 @@ private struct PofiFigure: View {
                 .modifier(BodyScale(pose: pose))
 
             if mood == .celebrate {
-                PofiPath(G.stars).fill(C.sun)
+                PofiPath(G.stars).fill(palette.sun)
                     .transition(.opacity)
             }
 
             ForEach(pose.bubbles.indices, id: \.self) { index in
                 let bubble = pose.bubbles[index]
                 PofiEllipse(cx: bubble.x, cy: bubble.y, rx: bubble.radius, ry: bubble.radius)
-                    .fill(.white)
+                    // İsli Pofi gri kabarcıklar veriyor; iyileştikçe beyazlaşıyor.
+                    .fill(palette.bubble)
                     .opacity(bubble.opacity)
             }
         }
@@ -114,16 +130,16 @@ private struct PofiFigure: View {
 
     @ViewBuilder private var arms: some View {
         switch mood {
-        case .celebrate: PofiPath(G.armsRaised).fill(C.pinkDark)
-        case .happy, .calm: PofiPath(G.armsDown).fill(C.pinkDark)
+        case .celebrate: PofiPath(G.armsRaised).fill(palette.pinkDark)
+        case .happy, .calm: PofiPath(G.armsDown).fill(palette.pinkDark)
         case .support: EmptyView() // elleri kalbinde, yüzün üstünde çiziliyor
         }
     }
 
     private var trachea: some View {
         ZStack {
-            PofiPath(G.trachea).fill(C.pinkDark)
-            PofiPath(G.tracheaRings).stroke(C.pink, style: line(2.4))
+            PofiPath(G.trachea).fill(palette.pinkDark)
+            PofiPath(G.tracheaRings).stroke(palette.pink, style: line(2.4))
         }
     }
 
@@ -134,9 +150,9 @@ private struct PofiFigure: View {
             // siyah bir çatlak gibi duruyordu. Lobların içe doğru biraz genişletilmiş
             // kopyası koyu pembeyle çiziliyor; aralık artık bronşlarla aynı renkte bir kıvrım.
             ZStack {
-                PofiPath(G.lobeLeft).fill(C.pinkDark)
+                PofiPath(G.lobeLeft).fill(palette.pinkDark)
                     .scaleEffect(x: 1.08, y: 1, anchor: UnitPoint(x: 0.1, y: 0.5))
-                PofiPath(G.lobeRight).fill(C.pinkDark)
+                PofiPath(G.lobeRight).fill(palette.pinkDark)
                     .scaleEffect(x: 1.08, y: 1, anchor: UnitPoint(x: 0.9, y: 0.5))
             }
             .accessibilityHidden(true)
@@ -144,19 +160,27 @@ private struct PofiFigure: View {
             lobe(G.lobeLeft, airX: 20, dx: 1.2)
             lobe(G.lobeRight, airX: 78, dx: -1.2)
 
-            PofiPath(G.fissures).stroke(C.pinkDark, style: line(2)).opacity(0.4)
-            PofiPath(G.bronchi).stroke(C.pinkDark, style: line(3.6))
-            PofiPath(G.bronchioles).stroke(C.pinkDark, style: line(2.2)).opacity(0.6)
+            // İs lekeleri: isle birlikte koyulaşıp iyileştikçe siliniyor. Pembe Pofi'de hiç
+            // çizilmiyor.
+            if palette.soot > 0 {
+                PofiPath(G.sootSpecks)
+                    .fill(palette.speck)
+                    .opacity(palette.soot * 0.75)
+            }
+
+            PofiPath(G.fissures).stroke(palette.pinkDark, style: line(2)).opacity(0.4)
+            PofiPath(G.bronchi).stroke(palette.pinkDark, style: line(3.6))
+            PofiPath(G.bronchioles).stroke(palette.pinkDark, style: line(2.2)).opacity(0.6)
 
             Group {
-                PofiPath(G.shineLeft).stroke(C.pinkLight, style: line(5))
-                PofiPath(G.shineRight).fill(C.pinkLight)
+                PofiPath(G.shineLeft).stroke(palette.pinkLight, style: line(5))
+                PofiPath(G.shineRight).fill(palette.pinkLight)
             }
             .opacity(pose.shineOpacity)
 
             ForEach([54, 106] as [CGFloat], id: \.self) { cx in
                 PofiPath(G.ellipse(cx, 100, 8, 5))
-                    .fill(C.blush)
+                    .fill(palette.blush)
                     .opacity(pose.cheekOpacity)
                     .scaleEffect(pose.cheekScale, anchor: G.anchor(cx, 100))
             }
@@ -167,16 +191,16 @@ private struct PofiFigure: View {
             Group {
                 PofiEllipse(cx: 80, cy: pose.breathMouthY,
                             rx: pose.breathMouth.width, ry: pose.breathMouth.height)
-                    .fill(C.ink)
+                    .fill(palette.ink)
                 PofiEllipse(cx: 80, cy: pose.breathTongueY,
                             rx: pose.breathTongue.width, ry: pose.breathTongue.height)
-                    .fill(C.blush)
+                    .fill(palette.blush)
             }
             .opacity(pose.breathMouthOpacity)
 
             if mood == .support {
-                PofiPath(G.heart).fill(C.heart)
-                PofiPath(G.handsOnHeart).fill(C.pinkDark)
+                PofiPath(G.heart).fill(palette.heart)
+                PofiPath(G.handsOnHeart).fill(palette.pinkDark)
             }
         }
     }
@@ -184,7 +208,7 @@ private struct PofiFigure: View {
     /// Lob: pembe dolgu, üstünde yukarıdan inen hava; ikisi de lobun biçimiyle kırpılır.
     private func lobe(_ shape: Path, airX: CGFloat, dx: CGFloat) -> some View {
         ZStack {
-            PofiPath(shape).fill(C.pink)
+            PofiPath(shape).fill(palette.pink)
             // Hava, gövdeyle birlikte ölçeklendiği için yüksekliği ölçeğe bölünüyor:
             // ekranda Figma'daki 54 / 116 pt kalsın.
             //
@@ -195,9 +219,9 @@ private struct PofiFigure: View {
             // alana değil havanın kendisine yayılıyor; alt kenarı Figma'daki gibi yumuşak.
             Rectangle()
                 .fill(LinearGradient(stops: [
-                    .init(color: C.pinkLight.opacity(0.6), location: 0),
-                    .init(color: C.pinkLight.opacity(0.5), location: 0.72),
-                    .init(color: C.pinkLight.opacity(0), location: 1),
+                    .init(color: palette.pinkLight.opacity(0.6), location: 0),
+                    .init(color: palette.pinkLight.opacity(0.5), location: 0.72),
+                    .init(color: palette.pinkLight.opacity(0), location: 1),
                 ], startPoint: .top, endPoint: .bottom))
                 .frame(width: 64 * k, height: pose.airHeight / pose.bodyScale.height * k)
                 .opacity(pose.airOpacity)
@@ -212,27 +236,27 @@ private struct PofiFigure: View {
         switch mood {
         case .happy:
             openEyes
-            PofiPath(G.happyMouth).stroke(C.ink, style: line(3)).opacity(pose.moodMouthOpacity)
+            PofiPath(G.happyMouth).stroke(palette.ink, style: line(3)).opacity(pose.moodMouthOpacity)
         case .celebrate:
-            PofiPath(G.celebrateEyes).stroke(C.ink, style: line(3))
+            PofiPath(G.celebrateEyes).stroke(palette.ink, style: line(3))
             Group {
-                PofiPath(G.celebrateMouth).fill(C.ink)
-                PofiPath(G.celebrateTongue).fill(C.blush)
+                PofiPath(G.celebrateMouth).fill(palette.ink)
+                PofiPath(G.celebrateTongue).fill(palette.blush)
             }
             .opacity(pose.moodMouthOpacity)
         case .calm:
-            PofiPath(G.calmEyes).stroke(C.ink, style: line(3))
-            PofiPath(G.calmMouth).stroke(C.ink, style: line(2.5)).opacity(pose.moodMouthOpacity)
+            PofiPath(G.calmEyes).stroke(palette.ink, style: line(3))
+            PofiPath(G.calmMouth).stroke(palette.ink, style: line(2.5)).opacity(pose.moodMouthOpacity)
         case .support:
             openEyes
-            PofiPath(G.supportBrows).stroke(C.ink, style: line(2.5))
-            PofiPath(G.supportMouth).stroke(C.ink, style: line(2.8)).opacity(pose.moodMouthOpacity)
+            PofiPath(G.supportBrows).stroke(palette.ink, style: line(2.5))
+            PofiPath(G.supportMouth).stroke(palette.ink, style: line(2.8)).opacity(pose.moodMouthOpacity)
         }
     }
 
     private var openEyes: some View {
         ZStack {
-            PofiPath(G.eyes).fill(C.ink)
+            PofiPath(G.eyes).fill(palette.ink)
             PofiPath(G.eyeSparkles).fill(.white)
         }
     }
@@ -299,7 +323,7 @@ nonisolated private struct PofiEllipse: Shape {
 enum PofiGeometry {
     /// Maskotun kendi renkleri: illüstrasyon, iki modda aynı. Gölge hariç; o
     /// `fillSecondary` ile zemine uyuyor.
-    enum Palette {
+    nonisolated enum Palette {
         static let pink = Color(hex: 0xFFB3B3)
         static let pinkDark = Color(hex: 0xFF8585)
         static let pinkLight = Color(hex: 0xFFF0F0)
@@ -307,6 +331,22 @@ enum PofiGeometry {
         static let heart = Color(hex: 0xF03A3A)
         static let ink = Color(hex: 0x0E0E0D)
         static let sun = Color(hex: 0xFFC526)
+    }
+
+    /// İsli Pofi'nin renkleri (`soot` = 1): pembelerin kömür grisi karşılıkları. Tam siyah
+    /// değil: en açık gövde rengi (`pink`) bile göz ve ağızla 3:1 kontrast veriyor ki yüz
+    /// okunsun (testli). Siyahlığı koyu kenarlar, bronşlar ve is lekeleri taşıyor.
+    /// Kenarlar (`pinkDark`) da tam koyu değil: koyu modda kol ve ayaklar zeminde kayboluyordu.
+    nonisolated enum Soot {
+        static let pink = Color(hex: 0x67615F)
+        static let pinkDark = Color(hex: 0x4A4442)
+        static let pinkLight = Color(hex: 0x8E8886)
+        static let blush = Color(hex: 0x7A5654)
+        static let heart = Color(hex: 0x8C3B3B)
+        /// Nefes kabarcıkları; pembe Pofi'de beyaz.
+        static let bubble = Color(hex: 0xA19B99)
+        /// Loblardaki is lekeleri; yalnızca isli Pofi'de.
+        static let speck = Color(hex: 0x2A2625)
     }
 
     static func anchor(_ x: CGFloat, _ y: CGFloat) -> UnitPoint {
@@ -378,11 +418,53 @@ enum PofiGeometry {
         "M80 131 C72 125 67.5 121 67.5 116 C67.5 112.5 70 110 73.3 110 C76.2 110 78.4 111.8 80 114.2 C81.6 111.8 83.8 110 86.7 110 C90 110 92.5 112.5 92.5 116 C92.5 121 88 125 80 131Z"
     )
     static let stars = union(star(22, 40, 7), star(140, 34, 6), star(146, 84, 4))
+    /// İs lekeleri: alt loblarda, yüzden, yanaklardan ve kalpteki ellerden uzakta. Bilerek
+    /// simetrik değil; gerçek is lekesi gibi dağınık dursun.
+    static let sootSpecks = union(
+        ellipse(43, 106, 3.4, 2.7, rotation: 25),
+        ellipse(50, 124, 2.8, 2.2, rotation: -10),
+        ellipse(37, 90, 2, 1.8),
+        ellipse(118, 108, 3, 2.5, rotation: -30),
+        ellipse(109, 125, 2.4, 2, rotation: 15),
+        ellipse(124, 92, 2.2, 1.8)
+    )
+}
+
+/// Pofi'nin o anki renkleri. `soot` 0'da `PofiGeometry.Palette`'in kendisi; 1'e doğru her
+/// renk kendi is karşılığına (`PofiGeometry.Soot`) karışıyor. Karışım `Color.mix` ile,
+/// algısal (perceptual) renk uzayında: ara tonlar gözde eşit adımlarla koyulaşıyor.
+/// Göz ve ağız (`ink`) ile kutlama yıldızları (`sun`) hiç değişmiyor.
+nonisolated struct PofiPalette: Equatable, Sendable {
+    /// 0…1; dışındaki değerler uca sabitlenir.
+    let soot: Double
+
+    init(soot: Double) {
+        self.soot = min(max(soot, 0), 1)
+    }
+
+    private typealias P = PofiGeometry.Palette
+    private typealias S = PofiGeometry.Soot
+
+    var pink: Color { mixed(P.pink, S.pink) }
+    var pinkDark: Color { mixed(P.pinkDark, S.pinkDark) }
+    var pinkLight: Color { mixed(P.pinkLight, S.pinkLight) }
+    var blush: Color { mixed(P.blush, S.blush) }
+    var heart: Color { mixed(P.heart, S.heart) }
+    var bubble: Color { mixed(.white, S.bubble) }
+    var speck: Color { S.speck }
+    var ink: Color { P.ink }
+    var sun: Color { P.sun }
+
+    /// Pembe Pofi karışımdan hiç geçmiyor: her yerde kullanılan sağlıklı renkler birebir aynı
+    /// kalsın, nefes sırasında boşuna hesap yapılmasın.
+    private func mixed(_ healthy: Color, _ sooty: Color) -> Color {
+        soot == 0 ? healthy : healthy.mix(with: sooty, by: soot)
+    }
 }
 
 extension Color {
     /// `0xFFB3B3` → sRGB renk. Yalnızca illüstrasyonlarda; arayüz renkleri asset'ten.
-    init(hex: UInt32) {
+    nonisolated init(hex: UInt32) {
         self.init(
             .sRGB,
             red: Double((hex >> 16) & 0xFF) / 255,
@@ -405,4 +487,20 @@ extension Color {
 #Preview("Pofi — durağan, 160") {
     Pofi(mood: .happy, size: 160, breathes: false)
         .padding()
+}
+
+#Preview("Pofi — isli (1 yıl, 5 yıl, 10+ yıl, iyileşmiş)") {
+    @Previewable @State var soot = 1.0
+
+    LightDarkPreview {
+        VStack(spacing: DS.Space.md) {
+            HStack(spacing: DS.Space.sm) {
+                ForEach([1, 0.75, 0.45, 0], id: \.self) { level in
+                    Pofi(size: 72, breathes: false, soot: level)
+                }
+            }
+            Pofi(size: 140, soot: soot)
+            Slider(value: $soot, in: 0...1)
+        }
+    }
 }

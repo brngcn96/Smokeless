@@ -35,6 +35,22 @@ struct TodayTab: View {
                     }
                 }
         }
+        // Faz 11 Parça 5: isli Pofi, içeriğin önünde yüzen yuvarlak buton. Toolbar düğmesi
+        // değil, yığının üstünde bir katman: toolbar 44 pt'lik bir düğmeye sıkıştırıyordu.
+        // Gezinme çubuğunun sağında, büyük başlığın yanında duruyor; kaydırınca yerinde
+        // kalıp içeriğin üstünden geçiyor. Alt ekranlarda (kilometre taşları, hava kalitesi)
+        // gizli, onların araç çubuğuna binmesin.
+        .overlay(alignment: .topTrailing) {
+            ZStack {
+                if router.todayPath.isEmpty {
+                    RecoveryButton()
+                        .transition(.opacity)
+                }
+            }
+            .animation(DS.Motion.smooth, value: router.todayPath.isEmpty)
+            .padding(.top, DS.Space.twoXS)
+            .padding(.trailing, DS.Layout.screenMargin)
+        }
     }
 }
 

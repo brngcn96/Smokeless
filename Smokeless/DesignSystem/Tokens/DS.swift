@@ -86,6 +86,8 @@ nonisolated enum DS {
         /// İlerleme halkası: kart içi ve hero.
         static let progressRing: CGFloat = 64
         static let progressRingHero: CGFloat = 120
+        /// Yüzen yuvarlak buton (`FloatingPofiButton`): Material'daki FAB ölçüsü.
+        static let floatingButton: CGFloat = 56
     }
 
     /// Ekran düzeni.

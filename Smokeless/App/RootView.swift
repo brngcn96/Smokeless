@@ -21,6 +21,11 @@ struct RootView: View {
     /// planı buradan yazıyor.
     @State private var notifications = NotificationScheduler()
 
+    /// Tanıtım bitti mi (Faz 11). Kapalıyken tanıtım sekmelerin üstünde tam ekran.
+    @AppStorage(StorageKey.onboardingCompleted) private var onboardingCompleted = false
+    /// Tanıtım katmanı Reduce Motion'da kaymıyor, soluyor.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         TabView(selection: $router.selectedTab) {
             // `Tab(value:)` iOS 18 ile geldi. Eskiden `.tabItem { Label(...) }`
@@ -48,6 +53,32 @@ struct RootView: View {
         .sheet(isPresented: $router.isLoggingCraving) {
             CravingLoggerView()
         }
+        // Tanıtım açıkken sekmeler VoiceOver'dan gizli. Katman bir sunum
+        // (presentation) değil; `fullScreenCover`'da sistemin yaptığını burada biz
+        // yapıyoruz.
+        .accessibilityHidden(isShowingOnboarding)
+        // İsli Pofi'nin penceresi (Faz 11 Parça 5): Bugün'deki yüzen buton açıyor. Sekmelerin
+        // ve sekme çubuğunun üstünde ortada; tanıtım katmanının altında.
+        .modalDialog(isPresented: $router.isShowingRecovery) {
+            RecoveryDialog()
+        }
+        // Tanıtım ve ilk kurulum: sekmelerin üstünde bir katman. Önce
+        // `fullScreenCover`'dı; temiz kurulumda ilk karede Bugün görünüyor, örtü
+        // ancak ondan sonra aşağıdan kayıyordu (sunum ilk çizimden sonra başlıyor).
+        // Katman ilk karede zaten yerinde. Sekmeler yine altta kurulu (Bugün
+        // denemeyi açıyor, fotoğraf adımı ona yazıyor); akış bitince katman aşağı
+        // kayıp girilen değerlerle dolu Bugün'ü açıyor. Aşağı kaydırarak
+        // kapatılamıyor; tek çıkış akışın sonu.
+        // Environment'tan okuduğu scheduler ve router için `.environment`'lardan önce.
+        .overlay {
+            ZStack {
+                if isShowingOnboarding {
+                    OnboardingView()
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom))
+                }
+            }
+            .animation(DS.Motion.smooth, value: isShowingOnboarding)
+        }
         .environment(router)
         .environment(motivation)
         .environment(airQuality)
@@ -67,6 +98,9 @@ struct RootView: View {
             appDelegate.pendingLink = nil
         }
     }
+
+    /// Katmanı yalnızca `OnboardingView` kaldırıyor, bayrağı açarak.
+    private var isShowingOnboarding: Bool { !onboardingCompleted }
 }
 
 // MARK: - Tab bar görünümü

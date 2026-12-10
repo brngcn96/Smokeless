@@ -30,6 +30,10 @@ struct SmokelessApp: App {
             // iyi. Hata mesajı çökme raporunda kalıyor.
             fatalError("Veritabanı açılamadı: \(error)")
         }
+        // Eski sürümden güncelleyen kullanıcı tanıtımı görmesin. View'lar kurulmadan
+        // önce: Bugün ekranı ilk açılışta deneme oluşturuyor, sonra yapılan kontrol
+        // yeni kullanıcıyı da "verisi var" sayardı.
+        OnboardingGate.markExistingUser(in: container.mainContext)
     }
 
     var body: some Scene {

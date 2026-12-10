@@ -18,10 +18,19 @@ enum StorageKey {
     static let reminderEnabled = "pref.reminderEnabled"
     static let reminderMinutes = "pref.reminderMinutes"
     static let milestoneNotificationsEnabled = "pref.milestoneNotificationsEnabled"
+    /// Ne zamandır içiyordu (`SmokingHistory`'nin ham değeri). İsli Pofi'nin başlangıç
+    /// rengi buna bağlı (Faz 11 Parça 5).
+    static let smokingHistory = "pref.smokingHistory"
+    /// İsli Pofi'nin son açılıp görülen mesajı (`RecoveryMessage`'ın anahtarı). Tercih
+    /// değil durum; "ayarları sıfırla" ona dokunmuyor.
+    static let recoveryMessageSeen = "state.recoveryMessageSeen"
     /// Son kutlanan kilometre taşı ve hangi bırakma için (`CelebrationRecord`).
     /// Tercih değil durum; "ayarları sıfırla" ona dokunmuyor — bırakma tarihi
     /// değişince kayıt zaten geçersiz kalıyor.
     static let celebratedMilestone = "state.celebratedMilestone"
+    /// Tanıtım akışı bitti mi (Faz 11). Tercih değil durum; "ayarları sıfırla" ona
+    /// dokunmuyor. Eski sürümden gelen kullanıcıda `OnboardingGate` açıyor.
+    static let onboardingCompleted = "state.onboardingCompleted"
     static let cachedQuote = "cache.quote"
     static let cachedQuoteDay = "cache.quoteDay"
 }
@@ -37,4 +46,6 @@ enum StorageDefault {
     /// Hatırlatıcı gibi kapalı başlıyor: bildirim izni kullanıcı bir anahtarı
     /// açınca isteniyor, uygulama kendiliğinden sormuyor.
     static let milestoneNotificationsEnabled = false
+    /// Kurulumda atlanırsa ya da hiç sorulmadıysa (güncellemeyle gelen kullanıcı) orta seçenek.
+    static let smokingHistory = SmokingHistory.fiveYears
 }

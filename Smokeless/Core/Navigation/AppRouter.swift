@@ -82,6 +82,10 @@ final class AppRouter {
     /// navigasyon durumu view'da değil, router'da yaşar.
     var isLoggingCraving = false
 
+    /// İsli Pofi'nin penceresi (Faz 11 Parça 5). Bugün'deki yüzen buton açıyor, `RootView`
+    /// sekmelerin üstünde gösteriyor; ikisi ayrı view'larda olduğu için durum burada.
+    var isShowingRecovery = false
+
     /// Seçili sekmenin kök ekranında mıyız?
     var isAtRoot: Bool {
         switch selectedTab {
@@ -123,6 +127,7 @@ final class AppRouter {
     /// sekmenin yığını köke dönüyor (yoksa aynı ekran üst üste ikinci kez açılırdı).
     func open(_ link: DeepLink) {
         isLoggingCraving = false
+        isShowingRecovery = false
 
         switch link {
         case .milestones:

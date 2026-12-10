@@ -19,7 +19,7 @@ import SwiftUI
 ///
 /// | An | Haptic |
 /// |---|---|
-/// | Şiddet adımı, grafikte gezinme | `.selection` |
+/// | Şiddet adımı, grafikte gezinme, radio seçimi | `.selection` |
 /// | Chip seçimi | hafif `.impact` |
 /// | "Direndim" kaydı, kilometre taşı kutlaması | `.success` |
 /// | "İçtim" kaydı | yok: bilerek sessiz, yargılamayan ton |
@@ -32,6 +32,8 @@ extension SensoryFeedback {
     nonisolated static let chartScrub: SensoryFeedback = .selection
     /// Tetikleyici chip'i seçilince ya da bırakılınca.
     nonisolated static let chipToggle: SensoryFeedback = .impact(weight: .light)
+    /// Radio grubunda seçim değişince (`RadioGroup`): picker'daki gibi hafif bir tık.
+    nonisolated static let radioSelection: SensoryFeedback = .selection
     /// Yeni bir kilometre taşı kutlanınca.
     nonisolated static let milestone: SensoryFeedback = .success
     /// Günlükten bir kayıt silinince.

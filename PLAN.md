@@ -1,7 +1,7 @@
 # Smokeless — Plan
 
-Plan yeniden kuruldu: 2026-12-03 · Faz 10 (tasarım sistemi) eklendi: 2026-12-06 · Durum (2026-12-08): Faz 1–9 bitti (Faz 8 commit'i
-`aa0295a`, Faz 9 commit'i `ec7cf8e`; cihazda kamera Faz 18'e ertelendi) · Faz 10 bitti (Parça 1–10, commit bekliyor) · 35 suite'te 193 test · yayına kadar 9 faz (10–18)
+Plan yeniden kuruldu: 2026-12-03 · Faz 10 (tasarım sistemi) eklendi: 2026-12-06 · Durum (2026-12-11): Faz 1–10 bitti (Faz 8 commit'i
+`aa0295a`, Faz 9 commit'i `ec7cf8e`, Faz 10 commit'i `99398dd`; cihazda kamera Faz 18'e ertelendi) · Faz 11 sürüyor (Parça 1–5 bitti, commit bekliyor) · 37 suite'te 227 test · yayına kadar 8 faz (11–18)
 
 > **Bu plan koddan çıkarıldı.** Asıl plan bulunamadı: repo'da yok, Claude hafızasında
 > ve eski oturumlarda yok. `.gitignore`'daki `LEARNING.md` ve `Playground/` yerelde de
@@ -865,8 +865,8 @@ Skeleton Figma yerine kodda), Examples (Bugün Light/Dark, "İstek geldi" sheet'
     Reduce Motion: simülatörde nefes ekranında Pofi durağan; hareketler merkezi
     (`MotionEffect`, `MotionTransition`, `NumericRoll`, Pofi, Confetti, Skeleton,
     `CardScrollTransition`), Chip zıplaması da kapatıldı. VoiceOver: kod üzerinden — salt
-    ikonlu butonlarda etiket var, süsler gizli; boş durumdaki spot illüstrasyon gizli
-    değildi (asset adı okunuyordu) → düzeltildi. Kalan (cihaz/karar gerektiren):
+    ikonlu butonlarda etiket var, süsler gizli (spot illüstrasyonlar `Image(decorative:)`
+    init'inden geçiyor, Pofi ve IconTile `accessibilityHidden`). Kalan (cihaz/karar gerektiren):
     haptic'ler gerçek cihazda, iOS 18 görünümü (simülatörde iOS 18 runtime yok),
     Skeleton 300 ms yavaş ağda, ana ekranda Dark/Tinted ikon, VoiceOver'ın elle
     gezilmesi, chart1/chart5 Light kontrastı (2.85/2.91, Figma token kararı).
@@ -906,6 +906,164 @@ slaytlar. Öneri: tanıtımın ardından ilk kurulum, aynı akışın devamı ol
   bölünmesi.
 - **Bitti sayılır:** temiz kurulumda akış bir kez çıkıyor, girilen değerler Bugün
   ekranına yansıyor, atlanınca uygulama varsayılanlarla çalışıyor.
+- **Kararlar (Claude, 2026-12-09; kullanıcı: "sonraki fazda yapabileceğin işleri başlat"):**
+  - Mevcut kullanıcı tanıtımı görmez. Karar, bayrak anahtarı hiç yazılmamışken bir kez
+    veriliyor (`SmokelessApp.init`'te, view'lar kurulmadan önce): veritabanında deneme ya da
+    kayıt varsa `true`, yoksa `false` yazılır. Güncellemeyle gelen kullanıcı doğrudan
+    Bugün'e düşer. (Parça 4'te düzeltildi: önceden kontrol her açılışta yapılıyordu.)
+  - "Atla" slaytlardan kurulumun ilk adımına geçer; kurulum adımlarının her biri ayrıca
+    atlanabilir. Slaytlar kaydırılabilir (`TabView` `.page`); kurulum adımları
+    kaydırılamaz, "İleri" ile ilerler (DatePicker ve stepper sayfa kaydırmasıyla çakışmasın).
+  - Bildirim adımı izni yalnızca kullanıcı "Bildirimleri aç" derse ister ve kilometre taşı
+    bildirimini açar; hatırlatıcı Ayarlar'da kalır.
+- **Parçalar:**
+  - [x] 1. İskelet ve ilk açılış kuralı: `StorageKey.onboardingCompleted`, mevcut kullanıcı
+    kuralı (saf, testli), akış modeli (aşama sırası, ileri/geri/atla; saf, testli),
+    `RootView`'dan `fullScreenCover`, Debug'da "Tanıtımı yeniden göster".
+    Yapılan (2026-12-09, Claude doğrudan projeye): `Core/Onboarding/OnboardingFlow.swift`:
+    `IntroPage` (4), `SetupStep` (4), `OnboardingStage` (`all`, `first`, `next`,
+    `previous`, `skipped`: slayttan kurulumun ilk adımına, adımdan bir sonrakine),
+    `OnboardingGate` (`isCompleted(flag:hasExistingData:)` ve
+    `markExistingUser(in:defaults:)`: bayrak kapalıyken QuitAttempt ya da CravingLog
+    varsa bayrağı açar). `StorageKey.onboardingCompleted` tercih değil durum; "Tüm
+    ayarları sıfırla" ona dokunmaz. `SmokelessApp.init` göçü container kurulduktan hemen
+    sonra çağırır (TodayView'ın `.task`'ı ilk açılışta deneme oluşturduğu için view'lardan
+    önce olmalı). `RootView`: `.fullScreenCover(isPresented:)`, bağlama bayrağın tersi;
+    `.environment`'lardan önce durur ki scheduler ve router kapağa da ulaşsın. Settings'te
+    `#if DEBUG` "Tanıtımı yeniden göster". Simülatörde mevcut kullanıcı doğrudan Bugün'e
+    düşüyor; Debug düğmesi kapağı açıyor.
+    Parça 4'te değişti: örtü yerine `.overlay` katmanı; kapı
+    `isCompleted(storedFlag:hasExistingData:)` ve karar bir kez veriliyor.
+  - [x] 2. Tanıtım slaytları: 4 sayfa (sayaç ve kilometre taşları, istek günlüğü,
+    istatistikler, hava kalitesi), Pofi ve spot illüstrasyonlar, sayfa göstergesi,
+    "İleri" / "Atla", Reduce Motion ve en büyük yazı boyutu.
+    Yapılan (2026-12-09, Claude doğrudan projeye): `Features/Onboarding/IntroPager.swift`:
+    `TabView(selection:)` + `.page(indexDisplayMode: .never)`; `IntroSlide` önce görselli
+    düzeni dener, sığmazsa `ViewThatFits(in: .vertical)` ile kaydırılabilir düzene, AX
+    boyutlarda görseli gizleyerek düşer. Görseller: Pofi (Happy), `.journal` ve
+    `.freshAir` spotları, istatistik için `ChartSketch` (spotlarla aynı oranda zemin
+    dairesi ve yükselen çubuklar). Kendi `PageIndicator`'ımız (seçili kapsül, VoiceOver'da
+    tek öğe "Sayfa, n / 4", Reduce Motion'da animasyonsuz). `OnboardingView`: slayt ile
+    `stage` arasında `Binding`, alt çubukta tam genişlik birincil düğme, araç çubuğunda
+    "Atla"; slaytlar `.opacity`, kurulum adımları `.id(step)` + `.transition(.rise)` ile
+    değişir. Simülatörde 4 slayt, kaydırma ile göstergenin eşleşmesi ve "Başlayalım"
+    denendi.
+  - [x] 3. İlk kurulum: bırakma zamanı, alışkanlık (günde, pakette, paket fiyatı), bırakma
+    günü fotoğrafı (Faz 9'un seçicisi), bildirim izni (Faz 8). Değerler Ayarlar'la aynı
+    yerlere yazılır.
+    Yapılan (2026-12-09, Claude doğrudan projeye): `OnboardingDraft` (MainActor):
+    kayıtlı değerlerle başlar, yalnızca "İleri" ile onaylanan adımları `apply` ile yazar
+    (bırakma zamanı → `QuitAttempt.startDate`, alışkanlık → Ayarlar'ın üç anahtarı);
+    atlanan adım dokunulmadan kalır. `yearlySaving` günde ÷ pakette × fiyat × 365,25.
+    `Features/Onboarding/SetupSteps.swift`: ortak `SetupStepLayout` (generic,
+    `@ViewBuilder` içerik; ikon karosu, "Adım n / 4", başlık, açıklama), `QuitDateStep`
+    (geleceğe kapalı `.graphical` DatePicker), `HabitStep` (iki Stepper, para biçimli
+    fiyat alanı, `@FocusState` + klavye üstünde "Bitti" (Parça 4'te kalktı: ana düğme
+    "Bitti" oluyor), yıllık birikim kartı
+    `.numericRoll`), `PhotoStep` (Faz 9'un `QuitPhotoCard`'ı olduğu gibi),
+    `NotificationStep` ("Bildirimleri aç" izni ister ve kilometre taşı bildirimini açar;
+    "Şimdi değil" hiçbir şeye dokunmadan bitirir). Testler: `OnboardingTests` (13 test:
+    aşama sırası, ileri/geri/atla, kapı tablosu, temiz kurulum / mevcut kullanıcı göçü,
+    taslağın yalnızca onaylananı yazması, yıllık birikim). Simülatörde dört adım ve
+    "Şimdi değil" ile kapanış denendi; kullanıcının verisi değişmedi (alışkanlık ve
+    bildirim adımları atlandı).
+  - [x] 4. Doğrulama ve konu anlatımı: temiz kurulum (ayrı bir simülatörde), Light/Dark,
+    AX5, Reduce Motion, VoiceOver.
+    Yapılan (2026-12-11, Claude doğrudan projeye): ayrı simülatör "Smokeless Temiz"
+    (iPhone 18 Pro, iOS 27); temiz kurulum yalnızca orada. İlk kareler `simctl io
+    recordVideo` ve kare dökümüyle, Dark / AX5 `simctl ui` ile, Reduce Motion test
+    simülatöründe, VoiceOver erişilebilirlik ağacı üzerinden (simülatörde VoiceOver yok).
+    Bulunan ve düzeltilenler:
+    - İlk karede Bugün görünüyor, örtü ondan sonra kayıyordu → `fullScreenCover` yerine
+      `RootView`'da `.overlay { if … }` katmanı; sekmelere `.accessibilityHidden`; geçiş
+      Reduce Motion'da `.opacity`, yoksa `.move(edge: .bottom)`.
+    - Açılış ekranı beyaz, zemin krem → Info.plist `UILaunchScreen` › `UIColorName`
+      = `bgGrouped`.
+    - Yarıda kalan tanıtım bir daha çıkmıyordu (Bugün'ün açtığı deneme "veri var"
+      sayılıyordu) → `OnboardingGate` kararı anahtar yokken bir kez veriyor, yeni
+      kullanıcıya `false` yazıyor; yeni test `interruptedOnboarding`.
+    - Klavye toolbar'ındaki "Bitti" iOS 27'de yüzen düğme olarak "İleri"yi örtüyordu;
+      çubuğu odakta gizlemek donanım klavyesinde kullanıcıyı kilitliyordu → toolbar
+      kalktı, fiyat odaktayken ana düğme "Bitti" oluyor ve yalnızca odağı kapatıyor.
+    - AX5'te fiyat "₺100,..." diye kesiliyordu → `AnyLayout` ile etiket üstte, alan altta.
+    - Adım etiketi "2 / 4" → `.accessibilityLabel("Adım 2, toplam 4")`.
+    Sorunsuz: Dark'ta bütün adımlar, AX5'te slaytlar ve takvim, izin sonrası kilometre
+    taşı planının kendiliğinden yenilenmesi (bırakma zamanı 8 Aralık + izin → Bugün'de
+    "Son sigara: 8 Ara" ve 3. gün kartı, Debug'da bekleyen bildirim 6), tanıtım
+    bittikten sonra yeniden açılışta doğrudan Bugün. 36 suite'te 207 test geçiyor.
+    Konu anlatımı: `Faz11-Konu-Anlatimi.md`, "Parça 4" bölümü ve eski başlıklara notlar.
+    Açık: iOS 18 runtime yok (biçimli fiyat alanı ve genel tur denenmedi); cihazda gerçek
+    VoiceOver denenmedi; açılış ekranının koyu moddaki rengine bakılmadı; yeni
+    "Adım %lld, toplam %lld" dizesi Xcode'da derlenince katalog'a girecek.
+  - [x] 5. Sigara geçmişi ve isli Pofi. İstek (2026-12-11): kurulumda "ne zamandır
+    içiyorsun?" sorusu radio butonlarla (1 yıl, 5 yıl, 10+ yıl). Pofi'nin ayrı bir hâli
+    geçmişe göre isli başlıyor (10+ yıl en koyu) ve bırakma anından itibaren 3 ayda
+    bugünkü pembesine dönüyor. Bu hâl ekranın üstünde yüzen, göz alıcı yuvarlak bir
+    butonda duruyor; sayaç kartındaki Pofi olduğu gibi kalıyor. Butona dokununca ekranın
+    ortasında çarpıyla kapanan kare bir pencere açılıyor: büyük isli Pofi ve altında,
+    Pofi'nin iyileşeceğini anlatan, zamanla değişen bir motivasyon mesajı. Mesajlar
+    anahtarlı bir enum'da; Firebase'den beslenebilir.
+    - **Tasarım sistemine eklenenler** (kodda `DesignSystem/`; Figma karşılığı isteğe bağlı,
+      MCP limiti): Radio Group (`RadioGroup`, `RadioButton`), Floating Pofi Button (yüzen
+      yuvarlak buton: iyileşme halkası, yeni mesajda nabız ve nokta), Dialog (ortada kart,
+      çarpı, `bgScrim` örtü, VoiceOver'da modal), Pofi'nin isli paleti (`Pofi(soot:)`, is
+      lekeleri), `.dialog` geçişi, `DS.Size.floatingButton`.
+    - **Kurallar (saf, testli):** `SmokingHistory` (başlangıç isi 0,45 / 0,75 / 1),
+      `LungRecovery` (90 gün; is, iyileşme yüzdesi, kalan gün, yeni mesaj, butonun
+      kalkması), `RecoveryMessage` (9 aşama; ham değer Remote Config anahtarı, ör.
+      `recovery_message_week_1`; yerel metin varsayılan), `RecoveryMessageCatalog` (uzaktan
+      gelen boş olmayan metin yerelin önüne geçer; environment'ta duruyor, Faz 15'te Remote
+      Config buraya bağlanacak).
+    - **Ekranlar:** kurulumda "Alışkanlık"tan sonra yeni adım (kurulum 5 adım; seçim
+      değiştikçe Pofi'nin başlangıç rengi önizlemede değişir); Ayarlar › Alışkanlığın'da
+      Picker; "Tüm ayarları sıfırla" geçmişi de varsayılana döndürür.
+    - **Kararlar (Claude, 2026-12-11):**
+      - Yüzen buton Bugün sekmesinin sağ üstünde, gezinme çubuğu hizasında, içeriğin
+        üstünde duran bir katman (toolbar düğmesi değil: 44 pt'ye sığmıyor, göze
+        batmıyordu). Yalnızca Bugün'ün kökünde; alt ekranlarda gizli.
+      - Nabız yalnızca açılmamış yeni bir mesaj varken atıyor (Faz 10 kuralı: hareket anlam
+        taşır, ekranda aynı anda tek yıldız; sayaç kartındaki Pofi zaten nefes alıyor).
+        Reduce Motion'da nabız yok, köşedeki nokta var. Göz alıcılığı sürekli taşıyan şey
+        renk: koyu Pofi, beyaz yuvarlak zemin, nane rengi iyileşme halkası.
+      - İyileşme eğrisi başta hızlı: ilerleme = 1 − (1 − t)², t = geçen süre / 90 gün. İlk
+        haftada renk değişimi gözle görülüyor; 1. ayda %55, 2. ayda %88.
+      - En koyu renk tam siyah değil, koyu kömür grisi; gözler ve ağız 3:1 kontrastla
+        okunuyor (testli). Siyahlığı kenar, bronş ve is lekeleri taşıyor.
+      - Kurulumda atlanan ya da hiç sorulmayan geçmiş (güncellemeyle gelen kullanıcı):
+        varsayılan 5 yıl; Ayarlar'dan değişir.
+      - Pencere `fullScreenCover` değil, `RootView`'da bir katman (tanıtımla aynı desen):
+        sekme çubuğunun da üstünde, ortada. Örtüye ya da çarpıya dokunmak, VoiceOver'da
+        iki parmakla "Z" çizmek kapatıyor.
+      - İyileşme bitince buton "Başardın" mesajı görülene kadar duruyor, sonra kalkıyor.
+        Bırakma tarihi değişirse (yeniden başlama) Pofi yeniden isli, buton geri geliyor.
+    - **Konu anlatımı:** `Color.mix` ve algısal renk karışımı, `keyframeAnimator`,
+      overlay ile kendi modal sunumumuz (`.isModal`, `.escape`, ekran değişti duyurusu),
+      `@Entry` ile kendi environment değerimiz, `Binding` alan generic bileşen.
+    - **Bitti sayılır:** temiz kurulumda soru çıkıyor ve seçim Pofi'nin rengine yansıyor;
+      Bugün'de buton yeni mesajda dikkat çekiyor, pencere açılıp kapanıyor; Light/Dark,
+      AX5, Reduce Motion ve VoiceOver'da kullanılabilir; kurallar testli.
+    Yapılan (2026-12-11, Claude doğrudan projeye): plandaki gibi. Temiz kurulum "Smokeless
+    Temiz" simülatöründe (Parça 4 bittikten sonra), Dark ve AX5 `simctl ui` ile. Yeni
+    dosyalar: `Core/Recovery/` (`LungRecovery`, `RecoveryMessage`), tasarım sisteminde
+    `Radio.swift`, `Dialog.swift`, `FloatingPofiButton.swift`; Bugün'de `RecoveryButton`,
+    `RecoveryDialog`; `RecoveryTests.swift` (17 test) ve `OnboardingTests`'e 3 test.
+    Bulunan ve düzeltilenler:
+    - Pencere modifier'ının `.accessibilityHidden(isPresented)`'ı kapalıyken `false` yazıp
+      `RootView`'daki tanıtım gizlemesini eziyordu: tanıtım açıkken sekmeler ve yüzen buton
+      VoiceOver'a görünüyordu → `.accessibilityHidden(true, isEnabled: isPresented)` (iOS 18).
+    - En isli gövdede yüz kontrastı 3:1'in altındaydı (test yakaladı) → gövde `0x67615F`.
+    - Koyu modda halkanın gri rayı ve isli kol/ayaklar zeminde kayboluyordu → ray
+      `accentSubtle`, isli kenar rengi `0x4A4442`.
+    Sorunsuz: kurulum 5 adım ("Adım 3 / 5"), seçim değişince önizlemedeki Pofi'nin rengi,
+    Ayarlar'daki seçicinin kurulumdaki seçimi göstermesi; yeni mesajda nabız ve nokta, pencere
+    açılınca nokta kalkıyor; örtü ve çarpı kapatıyor; AX5'te pencere kayıyor, çarpı sabit;
+    pencere açıkken erişilebilirlik ağacında yalnızca pencere var. 37 suite'te 227 test geçiyor.
+    Konu anlatımı: `Faz11-Konu-Anlatimi.md`, "Parça 5" bölümü.
+    Açık: Reduce Motion'da nabzın kalkması simülatörde denenmedi (kodda tek koşul); gerçek
+    VoiceOver cihazda denenmedi; iOS 18 runtime yok (`Color.mix` ve
+    `accessibilityHidden(_:isEnabled:)` iOS 18 API'leri, derleyici doğruladı); mesajların
+    Firebase'den beslenmesi Faz 15'te (`RecoveryMessageCatalog.overrides`); Figma'ya eklenmedi
+    (isteğe bağlı, 2026-12-08 kararı).
 
 ### [ ] Faz 12 — SPM'e bölme
 Kodda adıyla geçiyor (`NetworkError+Message.swift:14`, orada "Faz 9").

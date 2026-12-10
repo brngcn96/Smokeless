@@ -82,6 +82,12 @@ extension MotionEffect {
     static func press(_ isPressed: Bool) -> MotionEffect {
         MotionEffect(isApplied: isPressed, scale: 0.96, reducedOpacity: 0.7)
     }
+
+    /// Ortada açılan pencere (`modalDialog`): %94'ten büyüyerek belirir. `pop`'tan sakin;
+    /// kutlama değil, sıradan bir açılış.
+    static func dialog(_ isHidden: Bool) -> MotionEffect {
+        MotionEffect(isApplied: isHidden, scale: 0.94, opacity: 0, reducedOpacity: 0)
+    }
 }
 
 /// `if` ile eklenip çıkarılan view'ler için Reduce Motion'a duyarlı geçiş:
@@ -94,14 +100,22 @@ extension MotionEffect {
 /// ```
 struct MotionTransition: Transition {
     enum Style {
-        case rise, pop
+        case rise, pop, dialog
     }
 
     let style: Style
 
     func body(content: Content, phase: TransitionPhase) -> some View {
         let isHidden = !phase.isIdentity
-        content.modifier(style == .rise ? MotionEffect.rise(isHidden) : MotionEffect.pop(isHidden))
+        content.modifier(effect(isHidden: isHidden))
+    }
+
+    private func effect(isHidden: Bool) -> MotionEffect {
+        switch style {
+        case .rise: .rise(isHidden)
+        case .pop: .pop(isHidden)
+        case .dialog: .dialog(isHidden)
+        }
     }
 }
 
@@ -110,6 +124,8 @@ extension Transition where Self == MotionTransition {
     static var rise: MotionTransition { MotionTransition(style: .rise) }
     /// Büyüyerek gelir; yalnızca kutlamada (`DS.Motion.bouncy` ile).
     static var pop: MotionTransition { MotionTransition(style: .pop) }
+    /// Ortadaki pencerenin kartı: hafifçe büyüyerek gelir (`DS.Motion.smooth` ile).
+    static var dialog: MotionTransition { MotionTransition(style: .dialog) }
 }
 
 /// İlk görünüşte bir kez alttan kayarak belirme. `@State` view yaşadıkça

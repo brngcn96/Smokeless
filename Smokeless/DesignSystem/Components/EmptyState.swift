@@ -69,9 +69,6 @@ struct EmptyState<Actions: View>: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: Self.artworkSide, height: Self.artworkSide)
-                // Süs: anlamı başlık ve mesaj taşıyor. Gizlenmezse VoiceOver
-                // asset adını ("spot journal" gibi) okuyor.
-                .accessibilityHidden(true)
         case .pofi(let mood):
             Pofi(mood: mood, size: Self.artworkSide)
         case .symbol(let systemImage, let tone):

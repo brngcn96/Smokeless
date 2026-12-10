@@ -103,6 +103,16 @@
     "48 saat" : {
 
     },
+    "Adım %lld / %lld" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Adım %1$lld / %2$lld"
+          }
+        }
+      }
+    },
     "Akciğer fonksiyonu belirgin şekilde artar" : {
 
     },
@@ -136,10 +146,16 @@
     "Başka bir filtre seç ya da tüm kayıtlara dön." : {
 
     },
+    "Başlayalım" : {
+
+    },
     "Bildirim izni kapalı. Smokeless'ın bildirim göndermesi için iOS Ayarları'nda izin ver." : {
 
     },
     "Bildirimler" : {
+
+    },
+    "Bildirimleri aç" : {
 
     },
     "Bilinmeyen bir hata oluştu." : {
@@ -154,7 +170,13 @@
     "Bir istek geldiyse günlüğüne ekle. Direndiğin her an sayılıyor." : {
 
     },
+    "Bir yılda biriktireceğin" : {
+
+    },
     "Biriken" : {
+
+    },
+    "Bitti" : {
 
     },
     "Bırakma" : {
@@ -164,6 +186,12 @@
 
     },
     "Bırakma zamanı" : {
+
+    },
+    "Bıraktığın andan beri geçen süre, içmediğin sigaralar ve biriktirdiğin para canlı sayılır. Vücudundaki iyileşme kilometre taşlarıyla ilerler." : {
+
+    },
+    "Bıraktığın gündeki tüketimin. İçmediğin sigaraları ve biriktirdiğin parayı buna göre sayarız." : {
 
     },
     "Bıraktığın gündeki tüketimini gir — hesaplamalar buna dayanıyor." : {
@@ -176,6 +204,9 @@
 
     },
     "Bu filtrede kayıt yok" : {
+
+    },
+    "Bu günü sakla" : {
 
     },
     "Bu kayıt silinmiş olabilir." : {
@@ -250,6 +281,9 @@
     "Geçildi" : {
 
     },
+    "Geri" : {
+
+    },
     "Gün" : {
 
     },
@@ -280,10 +314,16 @@
     "Hafif" : {
 
     },
+    "Hangi saatlerde ve hangi durumlarda zorlandığını grafiklerde gör, direnme oranının yükselişini izle." : {
+
+    },
     "Hava kalitesi" : {
 
     },
     "Hava Kalitesi" : {
+
+    },
+    "Hava kalitesini takip et. Dumansız geçen her gün, temiz havanın değerini biraz daha artırır." : {
 
     },
     "Hazır ol" : {
@@ -295,6 +335,9 @@
     "Henüz veri yok" : {
 
     },
+    "Her dakika sayılır" : {
+
+    },
     "İçilmeyen" : {
 
     },
@@ -304,10 +347,16 @@
     "İçtim %lld" : {
 
     },
+    "İleri" : {
+
+    },
     "İnternet bağlantısı yok." : {
 
     },
     "İstatistik" : {
+
+    },
+    "İsteği yakala" : {
 
     },
     "İstek" : {
@@ -317,6 +366,12 @@
 
     },
     "İstek geldi" : {
+
+    },
+    "İstek geldiğinde neden başladığını hatırlatan bir fotoğraf seç. İstersen sonra Bugün ekranından da ekleyebilirsin." : {
+
+    },
+    "İstek geldiğinde tek dokunuşla kaydet: ne kadar güçlüydü, ne tetikledi, direndin mi? İstersen önce Pofi’yle birlikte nefes al." : {
 
     },
     "İstek iptal edildi." : {
@@ -376,6 +431,9 @@
     "Kilometre Taşları" : {
 
     },
+    "Kilometre taşlarını kaçırma" : {
+
+    },
     "Kötü" : {
 
     },
@@ -388,7 +446,13 @@
     "Ne kadar güçlü?" : {
 
     },
+    "Ne kadar içiyordun?" : {
+
+    },
     "Ne tetikledi?" : {
+
+    },
+    "Ne zaman bıraktın?" : {
 
     },
     "Nefes %lld / %lld" : {
@@ -432,6 +496,9 @@
     "Orta" : {
 
     },
+    "Örüntünü keşfet" : {
+
+    },
     "Paket fiyatı" : {
 
     },
@@ -453,7 +520,13 @@
     "Saat" : {
 
     },
+    "Sayaç bu andan itibaren işler. Bugün bırakıyorsan olduğu gibi bırak; sonra Ayarlar’dan değiştirebilirsin." : {
+
+    },
     "Sayaç bu andan itibaren işliyor. Geçmiş bir tarih seçebilirsin." : {
+
+    },
+    "Sayfa" : {
 
     },
     "Sayı" : {
@@ -472,6 +545,9 @@
 
     },
     "Sigarasız geçen süre" : {
+
+    },
+    "Şimdi değil" : {
 
     },
     "Sıfırla" : {
@@ -519,6 +595,9 @@
     "Tekrar dene" : {
 
     },
+    "Temiz havayı izle" : {
+
+    },
     "Tetikleyici" : {
 
     },
@@ -544,6 +623,9 @@
 
     },
     "Veri alınamadı" : {
+
+    },
+    "Vücudun bir sonraki eşiğe ulaştığında haber verelim. İzin yalnızca “Bildirimleri aç” dersen istenir; günlük hatırlatıcıyı Ayarlar’dan açabilirsin." : {
 
     },
     "Yanıt beklenen biçimde değil." : {
