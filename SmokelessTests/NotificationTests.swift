@@ -123,7 +123,7 @@ struct NotificationPlanTests {
         let first = try #require(milestones.first)
         #expect(first.id == "milestone-1")
         #expect(first.trigger == .once(quitDate.addingTimeInterval(8 * 3_600)))
-        #expect(first.link == .milestones)
+        #expect(first.link == .recovery)
     }
 
     @Test("Tam şu an çalacak taş planlanmıyor")
@@ -163,6 +163,7 @@ struct NotificationPlanTests {
         let now = quitDate.addingTimeInterval(25 * 60)
         let first = try #require(makePlan(reminder: false).notifications(at: now).first)
         #expect(String(localized: first.title) == "8 saat sigarasız")
+        #expect(String(localized: first.body).contains("Pofi"))
     }
 }
 

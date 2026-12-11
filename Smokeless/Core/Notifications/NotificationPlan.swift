@@ -83,9 +83,12 @@ nonisolated struct NotificationPlan: Equatable, Sendable {
                     PlannedNotification(
                         id: Self.milestoneID(milestone),
                         title: "\(milestone.title) sigarasız",
-                        body: milestone.detail,
+                        // Sağlık kazanımı ve Pofi: her taş Pofi'nin rengini bir adım
+                        // açıyor (`LungRecovery`), bildirim de bunu söylüyor.
+                        body: "\(milestone.detail). Pofi biraz daha iyileşti, rengine bir bak!",
                         trigger: .once(fireDate),
-                        link: .milestones
+                        // Dokununca İsli Pofi'nin penceresi açılıyor.
+                        link: .recovery
                     )
                 )
             }

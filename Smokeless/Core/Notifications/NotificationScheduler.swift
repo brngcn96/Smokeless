@@ -201,9 +201,9 @@ extension NotificationScheduler {
         let test = PlannedNotification(
             id: "debug-test",
             title: "Deneme bildirimi",
-            body: "Dokununca Kilometre Taşları açılmalı.",
+            body: "Dokununca Pofi’nin penceresi açılmalı.",
             trigger: .once(now.addingTimeInterval(seconds)),
-            link: .milestones
+            link: .recovery
         )
         do {
             try await center.add(test.request(at: now))

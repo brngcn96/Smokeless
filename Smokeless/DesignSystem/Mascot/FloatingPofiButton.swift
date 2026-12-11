@@ -9,27 +9,38 @@ import SwiftUI
 /// "floating action button"ın (FAB) yukarıdaki hâli. İçinde isli Pofi, çevresinde iyileşme
 /// halkası. Faz 11 Parça 5'te koddan eklendi (Figma'da karşılığı yok).
 ///
-/// Göze batması iki katmanlı (Faz 10 hareket kuralı: hareket anlam taşır, ekranda aynı anda
-/// tek yıldız hareket eder):
-/// - Her zaman: beyaz yuvarlak zeminde koyu Pofi, nane rengi halka, yüzen gölge.
-/// - Yeni bir şey varken (`hasNews`): halka dışa doğru nabız gibi atar, köşede nokta belirir.
-///   Reduce Motion'da nabız yok, nokta var.
+/// Dikkat çekmesi üç düzeyli (`Attention`):
+/// - `.none`: beyaz yuvarlak zeminde Pofi, nane rengi halka, yüzen gölge.
+/// - `.news`: yeni bir şey var; halka dışa doğru nabız gibi atar, köşede nokta belirir.
+/// - `.intro`: buton daha hiç açılmadı (ilk açılış). Nabız ve noktaya ek olarak buton
+///   aralıklarla zıplayıp sallanır, yanında "Bana dokun!" balonu durur. Faz 10'un "hareket
+///   anlam taşır" kuralının bilinçli istisnası: kullanıcının ilk iş buna dokunması isteniyor.
+///
+/// Reduce Motion'da hareket yok; nokta ve balon duruyor.
 ///
 /// İçindeki Pofi nefes almıyor; ekranın nefes alan Pofi'si sayaç kartındaki.
 ///
 /// ```swift
-/// FloatingPofiButton("Pofi’nin iyileşmesi", soot: 0.6, progress: 0.3, hasNews: true) {
+/// FloatingPofiButton("Pofi’nin iyileşmesi", soot: 0.6, progress: 0.3, attention: .intro) {
 ///     isShowingDialog = true
 /// }
 /// ```
 struct FloatingPofiButton: View {
+    enum Attention: Equatable, Sendable {
+        case none
+        case news
+        case intro
+    }
+
     /// VoiceOver'ın okuduğu ad; görünen bir yazı yok.
     let label: LocalizedStringResource
     let soot: Double
     var mood: PofiMood = .happy
     /// 0…1: halkanın dolan kısmı.
     let progress: Double
-    var hasNews: Bool = false
+    var attention: Attention = .none
+    /// `.intro`'da butonun yanındaki balon.
+    var callout: LocalizedStringResource = "Bana dokun!"
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,41 +50,56 @@ struct FloatingPofiButton: View {
         soot: Double,
         mood: PofiMood = .happy,
         progress: Double,
-        hasNews: Bool = false,
+        attention: Attention = .none,
+        callout: LocalizedStringResource = "Bana dokun!",
         action: @escaping () -> Void
     ) {
         self.label = label
         self.soot = soot
         self.mood = mood
         self.progress = progress
-        self.hasNews = hasNews
+        self.attention = attention
+        self.callout = callout
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            ZStack {
-                if hasNews && !reduceMotion {
-                    PulseRing()
+            // Balon butonun parçası: ona dokunmak da pencereyi açıyor. Daire hep sağda
+            // sabit; balon gelip gidince yalnızca sola doğru yer kaplıyor.
+            HStack(spacing: DS.Space.xs) {
+                if attention == .intro {
+                    calloutBubble
+                        .transition(calloutTransition)
                 }
-                Circle()
-                    .fill(.bgGroupedSecondary)
-                    .elevation(.floating)
-                progressRing
-                Pofi(mood: mood, size: Self.pofiSize, breathes: false, soot: soot)
+                circle
             }
-            .frame(width: DS.Size.floatingButton, height: DS.Size.floatingButton)
-            .overlay(alignment: .topTrailing) {
-                if hasNews {
-                    badge
-                        .transition(.opacity)
-                }
-            }
-            .animation(DS.Motion.snappy, value: hasNews)
+            .animation(DS.Motion.snappy, value: attention)
         }
         .buttonStyle(.pressable)
         .accessibilityLabel(Text(label))
         .accessibilityValue(accessibilityValue)
+    }
+
+    private var circle: some View {
+        ZStack {
+            if attention != .none && !reduceMotion {
+                PulseRing()
+            }
+            Circle()
+                .fill(.bgGroupedSecondary)
+                .elevation(.floating)
+            progressRing
+            Pofi(mood: mood, size: Self.pofiSize, breathes: false, soot: soot)
+        }
+        .frame(width: DS.Size.floatingButton, height: DS.Size.floatingButton)
+        .overlay(alignment: .topTrailing) {
+            if attention != .none {
+                badge
+                    .transition(.opacity)
+            }
+        }
+        .modifier(IntroWiggle(isActive: attention == .intro && !reduceMotion))
     }
 
     /// Ray açık nane, dolgu canlı nane; saat 12'den başlıyor (`ProgressRing` gibi). Ray gri
@@ -103,9 +129,33 @@ struct FloatingPofiButton: View {
             .accessibilityHidden(true)
     }
 
+    /// Sağa, butona bakan konuşma balonu. Butonla aynı ritimde ona doğru dürtüyor.
+    private var calloutBubble: some View {
+        HStack(spacing: 0) {
+            Text(callout)
+                .font(.roundedLabel)
+                .foregroundStyle(.labelOnAccent)
+                .padding(.horizontal, DS.Space.sm)
+                .padding(.vertical, DS.Space.xs)
+                .background(.accentDefault, in: .capsule)
+            Image(systemName: "arrowtriangle.right.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(.accentDefault)
+                .offset(x: -2)
+        }
+        .fixedSize()
+        .elevation(.floating)
+        .modifier(CalloutNudge(isActive: !reduceMotion))
+        .accessibilityHidden(true)
+    }
+
+    private var calloutTransition: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.6, anchor: .trailing))
+    }
+
     private var accessibilityValue: Text {
         let percent = ProgressFraction.clamped(progress).formatted(ProgressFraction.format)
-        return hasNews ? Text("\(percent), yeni mesaj") : Text(percent)
+        return attention == .none ? Text(percent) : Text("\(percent), yeni mesaj")
     }
 
     private static let pofiSize: CGFloat = 44
@@ -115,7 +165,68 @@ struct FloatingPofiButton: View {
     private static let badgeInset: CGFloat = 2
 }
 
-/// Dışa doğru büyüyüp sönen halka: 1,4 sn'de büyür, 1 sn bekler, baştan.
+/// İlk açılışta butonun "buradayım" hareketi: büyüyüp sallanıyor, sonra iki saniye bekliyor.
+/// Nabızla aynı araç (`keyframeAnimator`); bu kez iki iz (ölçek, açı) farklı ritimde.
+private struct IntroWiggle: ViewModifier {
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content
+                .keyframeAnimator(initialValue: Wiggle(), repeating: true) { view, wiggle in
+                    view
+                        .scaleEffect(wiggle.scale)
+                        .rotationEffect(.degrees(wiggle.angle))
+                } keyframes: { _ in
+                    KeyframeTrack(\.scale) {
+                        SpringKeyframe(1.15, duration: 0.25, spring: .bouncy)
+                        SpringKeyframe(1, duration: 0.45, spring: .bouncy)
+                        LinearKeyframe(1, duration: 1.9)
+                    }
+                    KeyframeTrack(\.angle) {
+                        LinearKeyframe(0, duration: 0.15)
+                        CubicKeyframe(-12, duration: 0.1)
+                        CubicKeyframe(12, duration: 0.12)
+                        CubicKeyframe(-8, duration: 0.12)
+                        CubicKeyframe(5, duration: 0.1)
+                        CubicKeyframe(0, duration: 0.1)
+                        LinearKeyframe(0, duration: 1.91)
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// Balonun butona doğru iki kez dürtmesi; `IntroWiggle` ile aynı 2,6 sn'lik döngü.
+private struct CalloutNudge: ViewModifier {
+    let isActive: Bool
+
+    func body(content: Content) -> some View {
+        if isActive {
+            content
+                .keyframeAnimator(initialValue: 0.0, repeating: true) { view, nudge in
+                    view.offset(x: nudge)
+                } keyframes: { _ in
+                    CubicKeyframe(4, duration: 0.2)
+                    CubicKeyframe(0, duration: 0.2)
+                    CubicKeyframe(4, duration: 0.2)
+                    CubicKeyframe(0, duration: 0.2)
+                    LinearKeyframe(0, duration: 1.8)
+                }
+        } else {
+            content
+        }
+    }
+}
+
+/// `IntroWiggle`'ın bir karesi. `Pulse` gibi `nonisolated`: çizim closure'ı `@Sendable`.
+nonisolated private struct Wiggle {
+    var scale: CGFloat = 1
+    var angle: Double = 0
+}
+
 private struct PulseRing: View {
     var body: some View {
         Circle()
@@ -149,10 +260,10 @@ nonisolated private struct Pulse {
 
 #Preview("Yüzen Pofi butonu") {
     LightDarkPreview {
-        HStack(spacing: DS.Space.xl) {
-            FloatingPofiButton("Pofi", soot: 1, progress: 0, hasNews: true) {}
+        VStack(alignment: .trailing, spacing: DS.Space.xl) {
+            FloatingPofiButton("Pofi", soot: 1, progress: 0, attention: .intro) {}
             FloatingPofiButton("Pofi", soot: 0.5, progress: 0.45) {}
-            FloatingPofiButton("Pofi", soot: 0, mood: .celebrate, progress: 1, hasNews: true) {}
+            FloatingPofiButton("Pofi", soot: 0, mood: .celebrate, progress: 1, attention: .news) {}
         }
         .padding(DS.Space.md)
     }

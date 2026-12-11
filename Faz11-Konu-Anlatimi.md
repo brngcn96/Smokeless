@@ -961,3 +961,112 @@ RadioGroup(SmokingHistory.allCases, selection: $history) { $0.title }
 | `.accessibilityHidden(_:isEnabled:)` | `accessibilityElementsHidden` (koşulu kendin yönetirsin) |
 | `@Entry` | `UITraitDefinition` (iOS 17) ya da init ile enjeksiyon |
 | `RadioGroup` | `UIButton`'lar + `isSelected` + `UISelectionFeedbackGenerator` |
+
+---
+
+# Parça 6: Kilometre taşlarıyla iyileşen Pofi
+
+## Ne yapıldı, nasıl denendi
+
+- **"3 ay" kalktı:** Pofi artık her kilometre taşında (20 dk, 8 saat, … 10 yıl; 11 taş) bir adım açılıyor. İlerleme = geçilen taş / 11; son taşta pembe.
+- **Taş başına bir mesaj:** `RecoveryMessage` 12 case (`start` + 11 taş). Her case hangi taşa ait olduğunu `milestoneID` ile söylüyor. Anahtarlar yine Remote Config'e hazır (`recovery_message_day_1`).
+- **Kart kendiliğinden açılıyor:** yeni bir taş geçildiyse ve görülmediyse, kullanıcı Bugün'ün kökündeyken 0,7 sn sonra.
+- **İlk açılış:** buton aralıklarla büyüyüp sallanıyor, yanında "Bana dokun!" balonu. İlk tanışma her zaman kullanıcının dokunuşuyla.
+- **Bildirim:** metne "Pofi biraz daha iyileşti, rengine bir bak!" eklendi. Dokununca yeni `smokeless://recovery` bağlantısı kartı açıyor.
+- **Pencere:** başlığın üstünde geçilen taş ("48 SAAT SİGARASIZ"), altta sıradaki taş.
+- **Testler:** `RecoveryTests` yeniden yazıldı; router ve bildirim metni için birer test. 37 suite'te 230 test geçiyor.
+- **Simülatörde** ("Smokeless Temiz", temiz kurulum): ilk açılışta balon ve zıplama; dokununca başlangıç mesajı. Bırakma tarihini Ayarlar'dan iki gün geri alıp Bugün'e dönünce kart kendiliğinden açıldı; kapatınca bir daha açılmadı. `simctl openurl smokeless://recovery` kartı açtı. Dark'ta okunuyor.
+
+**Açık kalanlar:** gerçek bildirime dokunma (izin verilmedi; aynı yol `openurl` ile denendi), Reduce Motion'da balon, uygulama açıkken yeni taşa geçişi bekleyerek deneme.
+
+## Okuma rotası (Parça 6, ~10 dk)
+
+1. [LungRecovery.swift:59](Smokeless/Core/Recovery/LungRecovery.swift:59): `reachedCount`; ardından [soot](Smokeless/Core/Recovery/LungRecovery.swift:82) ve [opensAutomatically](Smokeless/Core/Recovery/LungRecovery.swift:110).
+2. [RecoveryMessage.swift:39](Smokeless/Core/Recovery/RecoveryMessage.swift:39): `milestoneID`; ardından [current(milestoneID:)](Smokeless/Core/Recovery/RecoveryMessage.swift:86).
+3. [RecoveryButton.swift:49](Smokeless/Features/Today/RecoveryButton.swift:49): `.task(id:)` tetiği; ardından [wantsAutoOpen](Smokeless/Features/Today/RecoveryButton.swift:68) ve [openIfNeeded](Smokeless/Features/Today/RecoveryButton.swift:78).
+4. [FloatingPofiButton.swift:29](Smokeless/DesignSystem/Mascot/FloatingPofiButton.swift:29): `Attention`; ardından [IntroWiggle](Smokeless/DesignSystem/Mascot/FloatingPofiButton.swift:170) ve [CalloutNudge](Smokeless/DesignSystem/Mascot/FloatingPofiButton.swift:203).
+5. [AppRouter.swift:139](Smokeless/Core/Navigation/AppRouter.swift:139): `.recovery` bağlantısı; bildirim tarafı [NotificationPlan.swift:88](Smokeless/Core/Notifications/NotificationPlan.swift:88).
+6. [RecoveryDialog.swift:41](Smokeless/Features/Today/RecoveryDialog.swift:41): taş etiketi.
+
+## P6.1 `.task(id:)` bir koşulun tetiği olarak
+
+Faz 10'da `task(id: points.isEmpty)` ile "veri gelince bir kez çalış"ı gördük. Burada aynı araçla bir soruya cevap veriyoruz: **pencere şimdi kendiliğinden açılmalı mı?**
+
+```swift
+.task(id: wantsAutoOpen(recovery, now: context.date)) {
+    await openIfNeeded(recovery)
+}
+```
+
+- **id bir `Bool`:** `wantsAutoOpen` beş şartı birleştiriyor: yeni taş, tanıtım bitti, Bugün sekmesi, istek sayfası kapalı, pencere kapalı. Bunlardan biri değişince id değişiyor, eski görev **iptal ediliyor**, yenisi başlıyor.
+- **Görev her başladığında yeniden soruyor:** id `false`'a döndüğünde de görev başlıyor ama ilk `guard`'da çıkıyor. Yani id "ne zaman yeniden düşün"ü, gövde ise "ne yap"ı söylüyor.
+- **Bekle, sonra yeniden sor:**
+  ```swift
+  try? await Task.sleep(for: .milliseconds(700))
+  guard !Task.isCancelled, wantsAutoOpen(recovery, now: .now) else { return }
+  ```
+  - İptal edilen bir görevde `Task.sleep` beklemeden `CancellationError` fırlatıyor. `try?` hatayı yutuyor, kod bir sonraki satıra geçiyor. Bu yüzden `Task.isCancelled`'a bakmak şart; bakmasaydık iptal edilmiş görev de pencereyi açardı.
+  - 700 ms içinde kullanıcı başka sekmeye geçerse id değişir, görev iptal olur, pencere açılmaz. Böylece kısa süreli dalgalanmaları süzen bir "debounce" elde ediyoruz.
+- **Neden `onChange` değil:** `onChange` senkron; içinde beklemek için elle `Task` açıp onu saklamak ve iptal etmek gerekirdi. `.task(id:)` bunu kendisi yapıyor, view ekrandan kalkınca da görevi iptal ediyor.
+- **Neden bir sayaç değil:** taş, uygulama kapalıyken de geçilebilir. Ayrı bir "taş geçti" olayı dinlemek yerine durumu her dakika (`TimelineView(.everyMinute)`) baştan hesaplıyoruz; açılışta da, uygulama açıkken de aynı kod.
+- **UIKit:** `viewDidAppear`'da ve her durum değişikliğinde bir `DispatchWorkItem` kurup eskisini `cancel()` etmek; ya da Combine'da `debounce` ile birleştirilmiş yayıncılar.
+
+## P6.2 İki `Bool` yerine üç durumlu bir enum
+
+Butonun önce bir `hasNews: Bool`'u vardı. İlk açılış eklenince akla gelen ilk şey ikinci bir `Bool` (`isIntro`). İki `Bool` dört kombinasyon demek, oysa üç anlamlı durum var. "isIntro ama hasNews değil" ne demek? Bu cevabı olmayan bir soru.
+
+```swift
+enum Attention: Equatable, Sendable {
+    case none, news, intro
+}
+```
+
+- Olmayan durum yazılamıyor; derleyici `switch`'te üçünü de istiyor.
+- Kural çağıranda kalıyor ([RecoveryButton.swift:61](Smokeless/Features/Today/RecoveryButton.swift:61)): `intro`, `news`'ün önüne geçiyor. Buton yalnızca gösteriyor.
+- `Equatable`: `.animation(DS.Motion.snappy, value: attention)` için. Durum değişince balonun girişi ve çıkışı canlanıyor.
+- **Ne zaman Bool yeter:** gerçekten iki durum varsa (açık/kapalı). Durum üçe çıktığı an enum'a geç.
+
+## P6.3 Aynı ritimde birden çok `keyframeAnimator`
+
+P5.2'de tek bir nabız vardı. Şimdi aynı anda iki şey oynuyor: buton (büyüme + sallanma) ve balon (butona doğru dürtme).
+
+- **İzlerin toplam süresi eşit:** `IntroWiggle`'ın ölçek izi 0,25 + 0,45 + 1,9 = 2,6 sn, açı izi de toplamda 2,6 sn. `repeating: true`'da döngünün uzunluğu **en uzun iz**. Kısa iz bittiğinde son değerinde bekler; toplamlar farklı olsaydı iki hareket her turda birbirinden kayardı.
+- **İki ayrı animatör, aynı süre:** `CalloutNudge` da 2,6 sn (0,8 sn dürtme + 1,8 sn bekleme). İkisi aynı anda başladığı için balon, buton sallanırken dürtüyor. Ortak bir saat yok; aynı süre yeterli.
+- **Hangi kare türü:**
+  - Büyüme `SpringKeyframe(…, spring: .bouncy)`: hedefi biraz aşıp geri geliyor, "zıplama" hissi buradan.
+  - Sallanma `CubicKeyframe`: −12° → 12° → −8° → 5° → 0°. Hızlı ve yumuşak geçişler, genliği azalan bir titreşim.
+  - Bekleme `LinearKeyframe(aynı değer, duration:)`.
+- **Tek değerli kısa yazım:** `CalloutNudge`'da değer bir `Double`; `KeyframeTrack` yazmadan kareler doğrudan `keyframes:` closure'ına yazılabiliyor.
+- **Hareket kuralı:** Faz 10'da "ekranda tek yıldız, hareket anlam taşır" demiştik. `intro` bilinçli bir istisna: kullanıcının ilk iş buna dokunması isteniyor. İlk dokunuşta hareket tamamen bitiyor. Reduce Motion'da hiç başlamıyor; balon ve nokta duruyor.
+
+## P6.4 Küçükler
+
+- **`count(where:)`:** `HealthMilestone.all.count { $0.after <= elapsed }` ([LungRecovery.swift:61](Smokeless/Core/Recovery/LungRecovery.swift:61)). `filter { … }.count`'un ara dizi kurmayan hâli (Swift 6).
+- **Taşa bağlamak testi de kolaylaştırdı:** eskiden eğri `1 − (1 − t)²` idi ve test ondalık toleranslarla bakıyordu. Şimdi her taşın tam anında "bir saniye önce n, tam anında n+1" diye kesin bakılabiliyor ([RecoveryTests.swift](SmokelessTests/RecoveryTests.swift)).
+- **Durumu açan bağlantı:** `open(.recovery)` önce `isShowingRecovery = false`, sonra `true` yazıyor. İkisi aynı senkron fonksiyonda, yani aynı güncellemede. SwiftUI yalnızca son değeri görüyor; pencere kapanıp açılarak titremiyor.
+- **`textCase(.uppercase)` ve Türkçe:** "48 saat sigarasız" → "48 SAAT SİGARASIZ". Büyütme ortamın diline göre yapılıyor; "i" → "İ" doğru çıkıyor. Elle `.uppercased()` yazsaydın dil vermediğin için "SIGARASIZ" çıkabilirdi.
+- **`Text` içinde `Text`:** `Text("\(Text(latest.title)) sigarasız")`. `title` bir `LocalizedStringResource`; önce kendi başına yerelleşiyor, sonra cümleye giriyor. Katalogda tek bir "%@ sigarasız" kaydı oluşuyor.
+
+## İstersen düşün (Parça 6, 3 soru)
+
+1. `openIfNeeded`'daki `!Task.isCancelled` kontrolünü silsen, 700 ms içinde Günlük sekmesine geçen kullanıcı ne görür?
+2. Kullanıcı uygulamayı 3 hafta açmadı. Açtığında kaç kez pencere açılır, hangi mesajla? Hangi test bunu söylüyor?
+3. `IntroWiggle`'ın açı izindeki son `LinearKeyframe(0, duration: 1.91)`'i `1.5` yapsan, birkaç tur sonra balonun dürtmesiyle butonun sallanması arasında ne olur?
+
+## 5 dakikalık Canvas görevi (Parça 6)
+
+[FloatingPofiButton.swift](Smokeless/DesignSystem/Mascot/FloatingPofiButton.swift)'ı aç, "Yüzen Pofi butonu" önizlemesini seç.
+
+1. Üstteki (`intro`) butonu birkaç tur izle.
+2. `IntroWiggle`'daki ilk `SpringKeyframe(1.15, duration: 0.25, spring: .bouncy)`'yi `CubicKeyframe(1.15, duration: 0.25)` yap. Zıplama hissi ne oldu?
+3. ⌘Z ile geri al. Bonus: `CalloutNudge`'daki `4`'leri `10` yap ve balonun daireye çarpıp çarpmadığına bak. Sonra ⌘Z.
+
+## UIKit karşılıkları (Parça 6'da eklenenler)
+
+| SwiftUI | UIKit |
+|---|---|
+| `.task(id:)` + `Task.sleep` + `Task.isCancelled` | `DispatchWorkItem` + `asyncAfter` + `cancel()`; ya da Combine `debounce` |
+| Üç durumlu `enum Attention` | aynı Swift enum'u; `UIButton`'da `configurationUpdateHandler` |
+| Eşit süreli `keyframeAnimator`'lar | Aynı `duration`'lı iki `CAKeyframeAnimation`, aynı `beginTime` |
+| `SpringKeyframe` | `CASpringAnimation` |
+| `textCase(.uppercase)` | `uppercased(with: Locale.current)` |

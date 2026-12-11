@@ -191,7 +191,7 @@ struct HabitStep: View {
 
 /// "Ne zamandır içiyordun?" radio butonlarla (Faz 11 Parça 5). Seçim değiştikçe Pofi'nin
 /// başlangıç rengi önizlemede değişiyor (renk geçişi `Pofi`'nin içinde): Bugün'deki yüzen
-/// butonda bu renkten başlayıp üç ayda pembeleşecek.
+/// butonda bu renkten başlayıp her kilometre taşında biraz daha açılacak.
 struct SmokingHistoryStep: View {
     @Binding var history: SmokingHistory
 
@@ -203,7 +203,7 @@ struct SmokingHistoryStep: View {
             systemImage: "hourglass",
             tone: .air,
             title: "Ne zamandır içiyordun?",
-            message: "En yakın seçeneği seç. Pofi buna göre biraz isli başlayacak; sigarasız geçen her günle üç ayda eski rengine kavuşacak."
+            message: "En yakın seçeneği seç. Pofi buna göre biraz isli başlayacak; geçtiğin her kilometre taşında rengi biraz daha açılacak."
         ) {
             // Süs; büyük yazıda yerini seçeneklere bırakıyor.
             if !dynamicTypeSize.isAccessibilitySize {

@@ -103,4 +103,20 @@ struct CelebrationTests {
         #expect(router.todayPath.isEmpty)
         #expect(!router.isLoggingCraving)
     }
+
+    @Test("Pofi bağlantısı Bugün'ün kökünde pencereyi açıyor")
+    @MainActor
+    func recoveryLink() {
+        let router = AppRouter()
+        router.selectedTab = .journal
+        router.todayPath = [.airQuality]
+        router.isLoggingCraving = true
+
+        router.open(.recovery)
+
+        #expect(router.selectedTab == .today)
+        #expect(router.todayPath.isEmpty)
+        #expect(!router.isLoggingCraving)
+        #expect(router.isShowingRecovery)
+    }
 }

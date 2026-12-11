@@ -18,6 +18,8 @@ import Foundation
 /// `rawValue` adresin host kısmı: `smokeless://air-quality` → `.airQuality`.
 nonisolated enum DeepLink: String, CaseIterable, Sendable {
     case milestones
+    /// İsli Pofi'nin penceresi (Faz 11 Parça 6): kilometre taşı bildirimi bunu açıyor.
+    case recovery
     case airQuality = "air-quality"
     case logCraving = "log"
     case journal

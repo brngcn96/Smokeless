@@ -6,72 +6,86 @@
 import Foundation
 import SwiftUI
 
-/// İsli Pofi'nin penceresindeki motivasyon mesajı (Faz 11 Parça 5). Bırakmadan beri geçen
-/// süreye göre değişiyor; her aşamanın bir anahtarı var.
+/// İsli Pofi'nin penceresindeki motivasyon mesajı (Faz 11 Parça 5–6). Her kilometre taşının
+/// (`HealthMilestone.all`) bir mesajı var; ilk taştan önce `start`.
 ///
-/// **Firebase'e hazır:** ham değer (ör. `recovery_message_week_1`) Faz 15'te Remote
+/// **Firebase'e hazır:** ham değer (ör. `recovery_message_day_1`) Faz 15'te Remote
 /// Config'deki parametrenin adı olacak. Remote Config o anahtara bir metin verirse uygulama
 /// onu gösterir; vermezse ya da boşsa buradaki yerel metni (`defaultText`). Anahtarlar
 /// Remote Config'in kuralına uyuyor (harf ya da alt çizgiyle başlar; harf, rakam, `_`).
 /// Yayından sonra anahtar değiştirilmemeli: uzaktaki metin sessizce eşleşmez olur.
 ///
-/// Metinler kilometre taşlarıyla aynı şeyi söylüyor (`HealthMilestone.all`): 3. günde
-/// nikotin atılır, 2. haftada dolaşım düzelir, 1. ayda öksürük azalır.
+/// Metinler taşın kendi kazanımını söylüyor ve Pofi'nin rengini ona bağlıyor. Süre vaat
+/// etmiyor ("üç ayda iyileşir" gibi): Pofi'nin her adımı bir taş.
 nonisolated enum RecoveryMessage: String, CaseIterable, Sendable {
     case start = "recovery_message_start"
-    case firstDay = "recovery_message_day_1"
-    case threeDays = "recovery_message_day_3"
-    case oneWeek = "recovery_message_week_1"
-    case twoWeeks = "recovery_message_week_2"
-    case oneMonth = "recovery_message_month_1"
-    case twoMonths = "recovery_message_month_2"
-    case finalDays = "recovery_message_final_days"
-    case healed = "recovery_message_healed"
+    case minutes20 = "recovery_message_minutes_20"
+    case hours8 = "recovery_message_hours_8"
+    case day1 = "recovery_message_day_1"
+    case days2 = "recovery_message_days_2"
+    case days3 = "recovery_message_days_3"
+    case weeks2 = "recovery_message_weeks_2"
+    case month1 = "recovery_message_month_1"
+    case months3 = "recovery_message_months_3"
+    case year1 = "recovery_message_year_1"
+    case years5 = "recovery_message_years_5"
+    case years10 = "recovery_message_years_10"
 
-    /// Mesajın göründüğü ilk an: bırakmadan bu kadar saniye sonra. Case'ler bu sırayla
-    /// dizili (testli); `current(elapsed:)` sıraya güveniyor.
-    var startsAfter: TimeInterval {
-        let day: TimeInterval = 86_400
-        return switch self {
-        case .start: 0
-        case .firstDay: day
-        case .threeDays: 3 * day
-        case .oneWeek: 7 * day
-        case .twoWeeks: 14 * day
-        case .oneMonth: 30 * day
-        case .twoMonths: 60 * day
-        case .finalDays: 80 * day
-        case .healed: LungRecovery.duration
+    /// Son mesaj: bütün taşlar geçildi, Pofi yeniden pembe.
+    static let healed = RecoveryMessage.years10
+
+    /// Mesajı açan kilometre taşının kimliği (`HealthMilestone.id`); `start` için yok.
+    /// Taş eklenirse buraya da bir mesaj eklenmeli (test kontrol ediyor).
+    var milestoneID: Int? {
+        switch self {
+        case .start: nil
+        case .minutes20: 0
+        case .hours8: 1
+        case .day1: 2
+        case .days2: 3
+        case .days3: 4
+        case .weeks2: 5
+        case .month1: 6
+        case .months3: 7
+        case .year1: 8
+        case .years5: 9
+        case .years10: 10
         }
     }
 
-    /// Uygulamanın içindeki metin (String Catalog'da). Remote Config metin vermezse bu.
     var defaultText: LocalizedStringResource {
         switch self {
         case .start:
-            "Pofi biraz isli ama üzülme: sigarasız geçen her saat onu temizliyor. Üç ay içinde rengi tamamen geri gelecek."
-        case .firstDay:
-            "İlk gün tamam! Kanındaki karbonmonoksit azaldı, Pofi’nin rengi açılmaya başladı."
-        case .threeDays:
-            "Nikotin vücudundan atıldı. Pofi her nefeste biraz daha pembeleşiyor."
-        case .oneWeek:
-            "Bir hafta oldu! Pofi’nin üstündeki is yavaş yavaş kalkıyor. Böyle devam."
-        case .twoWeeks:
-            "İki haftadır dumansızsın. Dolaşımın düzeliyor, Pofi daha rahat nefes alıyor."
-        case .oneMonth:
-            "Bir ay oldu! Öksürüğün azalıyor, Pofi’nin yanakları yeniden pembe."
-        case .twoMonths:
-            "İki ay! Pofi neredeyse eski hâline döndü. Bu senin emeğin."
-        case .finalDays:
-            "Son düzlük! Birkaç gün sonra Pofi tamamen iyileşmiş olacak."
-        case .healed:
-            "Başardın! Pofi’nin rengi tamamen geri geldi. Akciğerlerin de her geçen gün güçleniyor."
+            "Pofi biraz isli ama üzülme: geçtiğin her kilometre taşında rengi biraz daha açılacak. İlk taş 20 dakika sonra."
+        case .minutes20:
+            "İlk kilometre taşı geride! Nabzın normale döndü, Pofi de ilk kez biraz renklendi."
+        case .hours8:
+            "Kanındaki karbonmonoksit yarıya indi. Pofi daha rahat nefes alıyor; rengi bir ton daha açıldı."
+        case .day1:
+            "Tam bir gün sigarasız! Kalbin rahatlamaya başladı, Pofi’nin isi de siliniyor."
+        case .days2:
+            "Tatlar ve kokular geri geliyor. Pofi pembeleşmeye devam ediyor; böyle devam!"
+        case .days3:
+            "Nikotin vücudundan tamamen atıldı. En zor günleri geride bırakıyorsun, Pofi bunu rengiyle gösteriyor."
+        case .weeks2:
+            "İki hafta! Nefesin derinleşti, Pofi’nin rengi gözle görülür biçimde açıldı."
+        case .month1:
+            "Bir ay sigarasız. Öksürük azalıyor; Pofi her taşta seninle birlikte güçleniyor."
+        case .months3:
+            "Akciğerlerin belirgin şekilde güçlendi. Pofi’nin isinden geriye çok az şey kaldı."
+        case .year1:
+            "Bir yıl! Kalp hastalığı riskin yarıya indi. Pofi neredeyse eski rengine kavuştu."
+        case .years5:
+            "Beş yıl sigarasız. Pofi’nin son isleri de siliniyor; bir taş kaldı."
+        case .years10:
+            "Başardın! Pofi bütün isinden arındı ve pembe rengine kavuştu. Bu senin eserin."
         }
     }
 
-    /// Geçen süreye göre mesaj: başlangıcı geçilmiş son aşama.
-    static func current(elapsed: TimeInterval) -> RecoveryMessage {
-        allCases.last { $0.startsAfter <= elapsed } ?? .start
+    /// Son geçilen taşın mesajı; taş yoksa `start`.
+    static func current(milestoneID: Int?) -> RecoveryMessage {
+        guard let milestoneID else { return .start }
+        return allCases.first { $0.milestoneID == milestoneID } ?? .start
     }
 }
 

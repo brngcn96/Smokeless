@@ -36,6 +36,14 @@ struct RecoveryDialog: View {
             Pofi(mood: recovery.mood(at: now), size: pofiSize, soot: recovery.soot(at: now))
 
             VStack(spacing: DS.Space.xs) {
+                // Pencere yeni bir taşta kendiliğinden açıldığında "neden şimdi?"nin
+                // cevabı (Faz 11 Parça 6). İlk taştan önce yok.
+                if let latest = recovery.latestMilestone(at: now) {
+                    Text("\(Text(latest.title)) sigarasız")
+                        .textCase(.uppercase)
+                        .font(.roundedCaption)
+                        .foregroundStyle(.accentOnSubtle)
+                }
                 Text(isHealed ? "Pofi iyileşti!" : "Pofi iyileşiyor")
                     .font(.roundedTitle)
                     .foregroundStyle(.labelPrimary)
@@ -53,10 +61,10 @@ struct RecoveryDialog: View {
         }
     }
 
-    /// "Rengi %42 geri geldi" çubuğu ve kalan gün; VoiceOver'da tek öğe.
+    /// "Rengi %42 geri geldi" çubuğu ve sıradaki taş; VoiceOver'da tek öğe.
     private func progress(_ recovery: LungRecovery, now: Date) -> some View {
         let value = recovery.progress(at: now)
-        let days = recovery.daysLeft(at: now)
+        let next = recovery.nextMilestone(at: now)
 
         return VStack(alignment: .leading, spacing: DS.Space.xs) {
             HStack(alignment: .firstTextBaseline) {
@@ -72,10 +80,10 @@ struct RecoveryDialog: View {
             ProgressBar(value: value)
                 .accessibilityHidden(true)
             Group {
-                if days > 0 {
-                    Text("Tam iyileşmeye \(days) gün")
+                if let next {
+                    Text("Sıradaki kilometre taşı: \(next.title)")
                 } else {
-                    Text("Üç ay tamamlandı")
+                    Text("Bütün kilometre taşları tamam")
                 }
             }
             .font(.footnote)

@@ -36,58 +36,85 @@ nonisolated enum SmokingHistory: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Pofi'nin iyileşmesi: bırakma anında sigara geçmişine göre isli, 3 ayda yeniden pembe.
+
+/// Pofi'nin iyileşmesi: bırakma anında sigara geçmişine göre isli; her kilometre taşında
+/// (`HealthMilestone.all`) rengi bir adım açılıyor, son taşta yeniden pembe.
+///
+/// Süreye değil taşlara bağlı: Pofi'nin her renk adımı Bugün'deki kilometre taşları
+/// kartında, bildirimde ve pencerede aynı anda görünen bir olay. Taşlar başta sık
+/// (20 dakika, 8 saat, 1 gün…), sonra seyrek; ilk günlerin hızlı toparlanması kendiliğinden.
 ///
 /// `QuitCalculator` gibi saf bir değer tipi: tarih dışarıdan geliyor (`now`), ekranı ve
 /// veritabanını tanımıyor. Yüzen butonun ve pencerenin gösterdiği her sayı buradan.
 nonisolated struct LungRecovery: Sendable, Equatable {
-    /// İyileşmenin sürdüğü zaman: 90 gün.
-    static let duration: TimeInterval = 90 * 86_400
-
     let history: SmokingHistory
     let quitDate: Date
 
-    /// Bırakmadan beri geçen süre. Gelecekteki bir bırakma tarihinde 0.
+    /// Bırakmadan beri geçen süre; bırakma zamanı gelecekteyse 0.
     func elapsed(at now: Date) -> TimeInterval {
         max(0, now.timeIntervalSince(quitDate))
     }
 
-    /// İyileşme, 0…1. Başta hızlı, sonra yavaşlayan bir eğri: `1 − (1 − t)²`. İlk günlerin
-    /// emeği renkte hemen görünsün; akciğerde de en hızlı değişim ilk haftalarda.
-    /// 1. ayda %55, 2. ayda %88, 90. günde %100.
-    func progress(at now: Date) -> Double {
-        let t = min(elapsed(at: now) / Self.duration, 1)
-        return 1 - (1 - t) * (1 - t)
+    /// Geçilen kilometre taşı sayısı (0…`HealthMilestone.all.count`).
+    func reachedCount(at now: Date) -> Int {
+        let elapsed = elapsed(at: now)
+        return HealthMilestone.all.count { $0.after <= elapsed }
     }
 
-    /// Pofi'nin şu anki isi: başlangıç isinden 0'a, iyileşmeyle aynı eğride.
+    /// En son geçilen taş; ilk taştan önce yok.
+    func latestMilestone(at now: Date) -> HealthMilestone? {
+        let elapsed = elapsed(at: now)
+        return HealthMilestone.all.last { $0.after <= elapsed }
+    }
+
+    /// Pofi'yi bir adım daha açacak taş; hepsi geçildiyse yok.
+    func nextMilestone(at now: Date) -> HealthMilestone? {
+        let elapsed = elapsed(at: now)
+        return HealthMilestone.all.first { $0.after > elapsed }
+    }
+
+    /// 0…1, adım adım: geçilen taşların payı.
+    func progress(at now: Date) -> Double {
+        Double(reachedCount(at: now)) / Double(HealthMilestone.all.count)
+    }
+
+    /// 0…1: Pofi'nin o anki isi. Başta `initialSoot`, her taşta eşit bir adım azalıyor.
     func soot(at now: Date) -> Double {
         history.initialSoot * (1 - progress(at: now))
     }
 
     func isHealed(at now: Date) -> Bool {
-        elapsed(at: now) >= Self.duration
+        reachedCount(at: now) == HealthMilestone.all.count
     }
 
-    /// Tam iyileşmeye kalan gün, yukarı yuvarlanmış: 89,5. günde hâlâ "1 gün". İyileşince 0.
-    func daysLeft(at now: Date) -> Int {
-        let remaining = Self.duration - elapsed(at: now)
-        return remaining > 0 ? Int((remaining / 86_400).rounded(.up)) : 0
-    }
-
-    /// Bu anın mesajı.
+    /// Pencerede gösterilecek mesaj: son geçilen taşınki.
     func message(at now: Date) -> RecoveryMessage {
-        RecoveryMessage.current(elapsed: elapsed(at: now))
+        RecoveryMessage.current(milestoneID: latestMilestone(at: now)?.id)
     }
 
-    /// Butondaki "yeni" işareti: şu anki mesaj henüz açılıp görülmedi.
-    /// - Parameter seenKey: Son açılan mesajın anahtarı; hiç açılmadıysa boş.
+    /// Butondaki nokta: o anki mesaj henüz açılmadı mı? `seenKey`, pencere en son
+    /// açıldığında gösterilen mesajın anahtarı. Yeni taşta anahtar değişiyor, nokta
+    /// kendiliğinden geri geliyor.
     func hasNewMessage(at now: Date, seenKey: String) -> Bool {
         message(at: now).rawValue != seenKey
     }
 
-    /// Buton görünüyor mu? İyileşme bitip "Başardın" mesajı görülünce kalkıyor. Bırakma
-    /// zamanı sonradan değişirse (yeniden başlama) iyileşme de baştan başlıyor; buton döner.
+    /// Pencere hiç açılmadı: ilk açılışta buton kullanıcıyı çağırıyor ("Pofi’ye dokun").
+    func needsIntro(seenKey: String) -> Bool {
+        seenKey.isEmpty
+    }
+
+    /// Bugün'e gelince pencere kendiliğinden açılsın mı? Yeni bir taş geçildiyse ve
+    /// görülmediyse. İlk tanışma butona dokunarak oluyor; o zamana kadar (ve taş yokken,
+    /// `start`) yalnızca buton dikkat çekiyor.
+    func opensAutomatically(at now: Date, seenKey: String) -> Bool {
+        !needsIntro(seenKey: seenKey)
+            && message(at: now) != .start
+            && hasNewMessage(at: now, seenKey: seenKey)
+    }
+
+    /// Bütün taşlar geçilip son mesaj da görülünce buton işini bitirmiş oluyor. Bırakma
+    /// tarihi değişirse (yeniden başlama) iyileşme baştan, buton geri geliyor.
     func showsButton(at now: Date, seenKey: String) -> Bool {
         !(isHealed(at: now) && seenKey == RecoveryMessage.healed.rawValue)
     }

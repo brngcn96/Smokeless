@@ -136,6 +136,13 @@ final class AppRouter {
             // tüm taşların listesine gidiyordu; liste "Tümü"den hâlâ bir dokunuş uzakta.
             popToRoot(.today)
             selectedTab = .today
+        case .recovery:
+            // Kilometre taşı bildirimi (Faz 11 Parça 6): "Pofi biraz daha iyileşti"
+            // diyen bildirime dokunan kullanıcı Pofi'yi görmeli. Pencere Bugün'ün
+            // kökünün üstünde açılıyor; kapatınca kutlama kartı altta bekliyor.
+            popToRoot(.today)
+            selectedTab = .today
+            isShowingRecovery = true
         case .airQuality:
             popToRoot(.today)
             show(TodayRoute.airQuality)

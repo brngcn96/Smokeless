@@ -8,9 +8,10 @@ import Foundation
 import SwiftUI
 @testable import Smokeless
 
-/// Faz 11 Parça 5: isli Pofi. Sigara geçmişinin başlangıç isi, 90 günlük iyileşme eğrisi,
-/// kalan gün, mesaj aşamaları ve anahtarları, uzaktan gelen metnin önceliği, butonun "yeni"
-/// işareti ve isli paletin yüzü okunur tutması.
+/// Faz 11 Parça 5–6: isli Pofi. Sigara geçmişinin başlangıç isi, kilometre taşı başına bir
+/// renk adımı, taş başına bir mesaj ve anahtarları, uzaktan gelen metnin önceliği, butonun
+/// "yeni" işareti, ilk tanışma, pencerenin kendiliğinden açılması ve isli paletin yüzü
+/// okunur tutması.
 @Suite("İsli Pofi")
 struct RecoveryTests {
 
@@ -42,32 +43,51 @@ struct RecoveryTests {
 
     // MARK: - İyileşme
 
-    @Test("Bırakma anında başlangıç isi, 90. günde pembe; sonrasında pembe kalıyor")
+    /// `n`. taşın tam anı (0'dan sayılıyor).
+    private func milestone(_ index: Int) -> Date {
+        quit + HealthMilestone.all[index].after
+    }
+
+    @Test("Bırakma anında başlangıç isi; son taşta (10 yıl) pembe ve öyle kalıyor")
     func endpoints() {
+        let last = HealthMilestone.all.count - 1
         for history in SmokingHistory.allCases {
             let recovery = recovery(history)
             #expect(recovery.soot(at: quit) == history.initialSoot)
             #expect(recovery.progress(at: quit) == 0)
-            #expect(recovery.soot(at: quit + 90 * day) == 0)
-            #expect(recovery.progress(at: quit + 90 * day) == 1)
-            #expect(recovery.soot(at: quit + 400 * day) == 0)
+            #expect(!recovery.isHealed(at: milestone(last) - 1))
+            #expect(recovery.soot(at: milestone(last)) == 0)
+            #expect(recovery.progress(at: milestone(last)) == 1)
+            #expect(recovery.isHealed(at: milestone(last)))
+            #expect(recovery.soot(at: milestone(last) + 400 * day) == 0)
         }
     }
 
-    @Test("İyileşme başta hızlı: 1. ayda %55, 2. ayda %88; her an bir öncekinden fazla")
-    func curve() {
+    @Test("Pofi her taşta eşit bir adım açılıyor, iki taş arasında değişmiyor")
+    func stepsPerMilestone() {
         let recovery = recovery()
-        #expect(abs(recovery.progress(at: quit + 30 * day) - 5.0 / 9) < 0.000_1)
-        #expect(abs(recovery.progress(at: quit + 60 * day) - 8.0 / 9) < 0.000_1)
-        // İlk hafta zamanın payının (7/90) neredeyse iki katı: küçük t'de 1 − (1 − t)² ≈ 2t.
-        #expect(recovery.progress(at: quit + 7 * day) > 1.8 * 7.0 / 90)
+        let count = Double(HealthMilestone.all.count)
 
-        var previous = -1.0
-        for days in stride(from: 0.0, through: 90, by: 0.5) {
-            let progress = recovery.progress(at: quit + days * day)
-            #expect(progress > previous, "\(days). gün")
-            previous = progress
+        for index in HealthMilestone.all.indices {
+            let at = milestone(index)
+            // Taştan bir saniye önce bir önceki adımda, taşta bir sonrakinde.
+            #expect(recovery.reachedCount(at: at - 1) == index, "\(index). taş")
+            #expect(recovery.reachedCount(at: at) == index + 1, "\(index). taş")
+            #expect(abs(recovery.progress(at: at) - Double(index + 1) / count) < 0.000_1)
+            #expect(recovery.soot(at: at) < recovery.soot(at: at - 1), "\(index). taş")
+            #expect(recovery.latestMilestone(at: at)?.id == HealthMilestone.all[index].id)
         }
+
+        // İki taş arasında (24 saat ile 48 saat) is sabit.
+        #expect(recovery.soot(at: milestone(2) + 1) == recovery.soot(at: milestone(3) - 1))
+    }
+
+    @Test("Sıradaki taş; hepsi geçilince yok")
+    func nextMilestone() {
+        let recovery = recovery()
+        #expect(recovery.nextMilestone(at: quit)?.id == 0)
+        #expect(recovery.nextMilestone(at: milestone(0))?.id == 1)
+        #expect(recovery.nextMilestone(at: milestone(HealthMilestone.all.count - 1)) == nil)
     }
 
     @Test("Bırakma tarihi gelecekteyse iyileşme başlamamış")
@@ -75,31 +95,20 @@ struct RecoveryTests {
         let recovery = recovery(.oneYear)
         #expect(recovery.progress(at: quit - day) == 0)
         #expect(recovery.soot(at: quit - day) == SmokingHistory.oneYear.initialSoot)
-        #expect(recovery.daysLeft(at: quit - day) == 90)
+        #expect(recovery.latestMilestone(at: quit - day) == nil)
+        #expect(recovery.nextMilestone(at: quit - day)?.id == 0)
         #expect(recovery.message(at: quit - day) == .start)
-    }
-
-    @Test("Kalan gün yukarı yuvarlanıyor; 90. günde iyileşti")
-    func daysLeft() {
-        let recovery = recovery()
-        #expect(recovery.daysLeft(at: quit) == 90)
-        #expect(recovery.daysLeft(at: quit + 0.5 * day) == 90)
-        #expect(recovery.daysLeft(at: quit + 89.5 * day) == 1)
-        #expect(recovery.daysLeft(at: quit + 90 * day) == 0)
-        #expect(!recovery.isHealed(at: quit + 89.9 * day))
-        #expect(recovery.isHealed(at: quit + 90 * day))
     }
 
     // MARK: - Mesajlar
 
-    @Test("Mesajlar zaman sırasıyla dizili; ilki bırakma anında, sonuncusu iyileşince")
-    func messageOrder() {
-        let starts = RecoveryMessage.allCases.map(\.startsAfter)
-        #expect(starts == starts.sorted())
-        #expect(Set(starts).count == starts.count)
-        #expect(starts.first == 0)
+    @Test("Her taşın tam bir mesajı var; taşsız tek mesaj start, sonuncusu iyileşme")
+    func oneMessagePerMilestone() {
+        let ids = RecoveryMessage.allCases.compactMap(\.milestoneID)
+        #expect(ids == HealthMilestone.all.map(\.id))
+        #expect(RecoveryMessage.allCases.filter { $0.milestoneID == nil } == [.start])
         #expect(RecoveryMessage.allCases.last == .healed)
-        #expect(RecoveryMessage.healed.startsAfter == LungRecovery.duration)
+        #expect(RecoveryMessage.healed.milestoneID == HealthMilestone.all.last?.id)
     }
 
     @Test("Anahtarlar benzersiz ve Remote Config parametre adı kuralına uygun")
@@ -113,56 +122,86 @@ struct RecoveryTests {
         }
     }
 
-    @Test("Geçen süreye göre mesaj, aşama sınırlarında")
+    @Test("Mesaj son geçilen taşınki; taş sınırında değişiyor")
     func currentMessage() {
-        #expect(RecoveryMessage.current(elapsed: 0) == .start)
-        #expect(RecoveryMessage.current(elapsed: day - 1) == .start)
-        #expect(RecoveryMessage.current(elapsed: day) == .firstDay)
-        #expect(RecoveryMessage.current(elapsed: 3 * day) == .threeDays)
-        #expect(RecoveryMessage.current(elapsed: 7 * day) == .oneWeek)
-        #expect(RecoveryMessage.current(elapsed: 29.9 * day) == .twoWeeks)
-        #expect(RecoveryMessage.current(elapsed: 89 * day) == .finalDays)
-        #expect(RecoveryMessage.current(elapsed: 90 * day) == .healed)
-        #expect(RecoveryMessage.current(elapsed: 500 * day) == .healed)
+        let recovery = recovery()
+        #expect(recovery.message(at: quit) == .start)
+        #expect(recovery.message(at: milestone(0) - 1) == .start)
+        #expect(recovery.message(at: milestone(0)) == .minutes20)
+        #expect(recovery.message(at: milestone(2)) == .day1)
+        #expect(recovery.message(at: milestone(3) - 1) == .day1)
+        #expect(recovery.message(at: milestone(7)) == .months3)
+        #expect(recovery.message(at: milestone(10) + 500 * day) == .healed)
+        // Bilinmeyen kimlik (taş eklendi, mesajı unutuldu) start'a düşüyor, çökmüyor.
+        #expect(RecoveryMessage.current(milestoneID: 99) == .start)
     }
 
-    @Test("Her mesajın yerel bir metni var")
+    @Test("Her mesajın yerel bir metni var; hiçbiri süre vaat etmiyor")
     func defaultTexts() {
         for message in RecoveryMessage.allCases {
-            #expect(!String(localized: message.defaultText).isEmpty, "\(message)")
+            let text = String(localized: message.defaultText)
+            #expect(!text.isEmpty, "\(message)")
+            #expect(!text.localizedCaseInsensitiveContains("üç ay"), "\(message)")
+            #expect(!text.contains("90 gün"), "\(message)")
         }
     }
 
     @Test("Uzaktan gelen boş olmayan metin yerelin önüne geçiyor; boşsa ya da yoksa yerel")
     func catalog() {
         let local = RecoveryMessageCatalog()
-        #expect(local.text(for: .oneWeek) == String(localized: RecoveryMessage.oneWeek.defaultText))
+        #expect(local.text(for: .day1) == String(localized: RecoveryMessage.day1.defaultText))
 
         let remote = RecoveryMessageCatalog(overrides: [
-            "recovery_message_week_1": "  Uzaktan gelen metin \n",
+            "recovery_message_day_1": "  Uzaktan gelen metin \n",
             "recovery_message_start": "   ",
             "baska_bir_anahtar": "Yok sayılır",
         ])
-        #expect(remote.text(for: .oneWeek) == "Uzaktan gelen metin")
+        #expect(remote.text(for: .day1) == "Uzaktan gelen metin")
         #expect(remote.text(for: .start) == String(localized: RecoveryMessage.start.defaultText))
         #expect(remote.text(for: .healed) == String(localized: RecoveryMessage.healed.defaultText))
     }
 
-    @Test("Yeni mesaj işareti: açılınca kalkıyor, aşama değişince geri geliyor")
+    // MARK: - Buton ve pencere
+
+    @Test("Yeni mesaj işareti: açılınca kalkıyor, yeni taşta geri geliyor")
     func newMessage() {
         let recovery = recovery()
         #expect(recovery.hasNewMessage(at: quit, seenKey: ""))
         #expect(!recovery.hasNewMessage(at: quit, seenKey: RecoveryMessage.start.rawValue))
-        #expect(recovery.hasNewMessage(at: quit + day, seenKey: RecoveryMessage.start.rawValue))
+        #expect(recovery.hasNewMessage(at: milestone(0), seenKey: RecoveryMessage.start.rawValue))
+        #expect(!recovery.hasNewMessage(at: milestone(0) + 60, seenKey: RecoveryMessage.minutes20.rawValue))
     }
 
-    @Test("Buton iyileşip \"Başardın\" görülünce kalkıyor; yeniden başlayınca geri geliyor")
+    @Test("İlk tanışma: pencere hiç açılmadıysa buton çağırıyor, kendiliğinden açılmıyor")
+    func intro() {
+        let recovery = recovery()
+        #expect(recovery.needsIntro(seenKey: ""))
+        #expect(!recovery.needsIntro(seenKey: RecoveryMessage.start.rawValue))
+        // Taşlar geçilmiş olsa da ilk açılış kullanıcının dokunuşuyla.
+        #expect(!recovery.opensAutomatically(at: milestone(4), seenKey: ""))
+    }
+
+    @Test("Yeni taşta pencere kendiliğinden açılıyor; görülünce bir daha açılmıyor")
+    func opensAutomatically() {
+        let recovery = recovery()
+        let start = RecoveryMessage.start.rawValue
+        // Taştan önce açılacak bir şey yok.
+        #expect(!recovery.opensAutomatically(at: quit + 60, seenKey: start))
+        #expect(recovery.opensAutomatically(at: milestone(0), seenKey: start))
+        #expect(!recovery.opensAutomatically(at: milestone(0), seenKey: RecoveryMessage.minutes20.rawValue))
+        // Uygulama günlerce açılmadıysa birkaç taş atlanmış olabilir: yalnızca sonuncusu.
+        #expect(recovery.opensAutomatically(at: milestone(5) + day, seenKey: RecoveryMessage.minutes20.rawValue))
+        #expect(!recovery.opensAutomatically(at: milestone(5) + day, seenKey: RecoveryMessage.weeks2.rawValue))
+    }
+
+    @Test("Buton iyileşip son mesaj görülünce kalkıyor; yeniden başlayınca geri geliyor")
     func buttonVisibility() {
         let recovery = recovery()
         let healed = RecoveryMessage.healed.rawValue
-        #expect(recovery.showsButton(at: quit + 90 * day, seenKey: RecoveryMessage.finalDays.rawValue))
-        #expect(!recovery.showsButton(at: quit + 90 * day, seenKey: healed))
-        // Eski denemede "Başardın" görülmüştü; yeni bırakma tarihinde iyileşme baştan.
+        let last = milestone(HealthMilestone.all.count - 1)
+        #expect(recovery.showsButton(at: last, seenKey: RecoveryMessage.years5.rawValue))
+        #expect(!recovery.showsButton(at: last, seenKey: healed))
+        // Eski denemede son mesaj görülmüştü; yeni bırakma tarihinde iyileşme baştan.
         #expect(recovery.showsButton(at: quit + 10 * day, seenKey: healed))
     }
 

@@ -21,7 +21,7 @@ import SwiftUI
 /// boş durum), 160 (tanıtım); çizim her boyutta vektör.
 ///
 /// İsli Pofi (Faz 11 Parça 5): `soot` 0'dan büyükse renkler kömür grisine karışır ve
-/// loblarda is lekeleri belirir. Sigara geçmişine göre isli başlayıp 3 ayda pembeleşen
+/// loblarda is lekeleri belirir. Sigara geçmişine göre isli başlayıp her kilometre taşında açılan
 /// hâl (`LungRecovery`); yüzen butonda ve penceresinde.
 ///
 /// ```swift

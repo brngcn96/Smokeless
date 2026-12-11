@@ -1,7 +1,7 @@
 # Smokeless — Plan
 
-Plan yeniden kuruldu: 2026-12-03 · Faz 10 (tasarım sistemi) eklendi: 2026-12-06 · Durum (2026-12-11): Faz 1–10 bitti (Faz 8 commit'i
-`aa0295a`, Faz 9 commit'i `ec7cf8e`, Faz 10 commit'i `99398dd`; cihazda kamera Faz 18'e ertelendi) · Faz 11 sürüyor (Parça 1–5 bitti, commit bekliyor) · 37 suite'te 227 test · yayına kadar 8 faz (11–18)
+Plan yeniden kuruldu: 2026-12-03 · Faz 10 (tasarım sistemi) eklendi: 2026-12-06 · Durum (2026-12-11): Faz 1–11 bitti (Faz 8 commit'i
+`aa0295a`, Faz 9 commit'i `ec7cf8e`, Faz 10 commit'i `99398dd`, Faz 11 commit'i `89a09f1`; cihazda kamera Faz 18'e ertelendi) · 37 suite'te 230 test · yayına kadar 7 faz (12–18)
 
 > **Bu plan koddan çıkarıldı.** Asıl plan bulunamadı: repo'da yok, Claude hafızasında
 > ve eski oturumlarda yok. `.gitignore`'daki `LEARNING.md` ve `Playground/` yerelde de
@@ -888,7 +888,7 @@ Skeleton Figma yerine kodda), Examples (Bugün Light/Dark, "İstek geldi" sheet'
   dokunuşlar hareket ve haptic'le karşılık veriyor, ağdan gelen içerik skeleton'la
   yükleniyor; testler geçiyor.
 
-### [ ] Faz 11 — Tanıtım akışı (walkthrough)
+### [x] Faz 11 — Tanıtım akışı (walkthrough)
 İstek (2026-12-03): uygulama ilk açıldığında onu tanıtan, "İleri" diyerek geçilen
 slaytlar. Öneri: tanıtımın ardından ilk kurulum, aynı akışın devamı olarak.
 - **Tanıtım slaytları (3–4):** sayaç ve kilometre taşları, istek günlüğü, istatistikler,
@@ -1064,6 +1064,42 @@ slaytlar. Öneri: tanıtımın ardından ilk kurulum, aynı akışın devamı ol
     `accessibilityHidden(_:isEnabled:)` iOS 18 API'leri, derleyici doğruladı); mesajların
     Firebase'den beslenmesi Faz 15'te (`RecoveryMessageCatalog.overrides`); Figma'ya eklenmedi
     (isteğe bağlı, 2026-12-08 kararı).
+  - [x] 6. Kilometre taşlarıyla iyileşen Pofi. İstek (2026-12-11): "3 ay" ifadesi
+    kalksın; Pofi'nin rengi her kilometre taşında biraz daha açılsın, yeni taşta
+    kullanıcıya bildirim gitsin ve kare kart Bugün'de kendiliğinden açılsın. İlk
+    açılışta yuvarlak buton animasyonla göze çarpsın ki kullanıcı mutlaka dokunsun.
+    Metinler buna göre güncellensin.
+    - **Kurallar:** `LungRecovery` süreye değil taşlara bağlı: ilerleme = geçilen taş /
+      11, is = başlangıç isi × (1 − ilerleme); son taşta (10 yıl) pembe. `duration` ve
+      `daysLeft` kalktı; yerine `reachedCount`, `latestMilestone`, `nextMilestone`,
+      `needsIntro`, `opensAutomatically`. `RecoveryMessage` taş başına bir mesaj (12
+      case: `start` + 11 taş; ör. `recovery_message_day_1`); her case `milestoneID`
+      taşıyor. Metinler süre vaat etmiyor, taşın kazanımını Pofi'nin rengine bağlıyor.
+    - **Kendiliğinden açılma:** yeni taş geçildiyse ve görülmediyse; yalnızca kullanıcı
+      Bugün'ün kökündeyken, tanıtım, istek sayfası ya da pencere önünde değilken; 0,7 sn
+      sonra. İlk tanışma kullanıcının dokunuşuyla (pencere hiç açılmadıysa kendiliğinden
+      açılmıyor, buton çağırıyor); `start` için açılmıyor.
+    - **İlk açılış:** `FloatingPofiButton.Attention` (`none`, `news`, `intro`). `intro`'da
+      buton aralıklarla büyüyüp sallanıyor, yanında "Bana dokun!" balonu butona doğru
+      dürtüyor; nabız ve nokta da var. Reduce Motion'da yalnızca balon ve nokta.
+    - **Bildirim:** kilometre taşı bildiriminin metnine "Pofi biraz daha iyileşti, rengine
+      bir bak!" eklendi; dokununca yeni `DeepLink.recovery` (`smokeless://recovery`)
+      Bugün'ün kökünde pencereyi açıyor. `.milestones` bağlantısı duruyor.
+    - **Pencere:** başlığın üstünde geçilen taş ("48 SAAT SİGARASIZ"); alt satır "Sıradaki
+      kilometre taşı: 3 gün" ya da "Bütün kilometre taşları tamam".
+    Yapılan (2026-12-11, Claude doğrudan projeye): plandaki gibi. `RecoveryTests` yeni
+    kurallara göre yeniden yazıldı (taş başına adım, taş başına mesaj, ilk tanışma,
+    kendiliğinden açılma, metinlerde "üç ay" yok); router ve bildirim metni için birer test.
+    "Smokeless Temiz"de temiz kurulum: ilk açılışta balon, zıplama ve nabız; dokununca
+    `start` mesajı, balon kalkıyor. Bırakma tarihi Ayarlar'dan 2 gün geriye alınıp Bugün'e
+    dönülünce pencere kendiliğinden açıldı ("48 SAAT SİGARASIZ", %36); kapatınca yeniden
+    açılmadı. `simctl openurl smokeless://recovery` pencereyi açtı. Dark'ta pencere
+    okunuyor. 37 suite'te 230 test geçiyor.
+    Konu anlatımı: `Faz11-Konu-Anlatimi.md`, "Parça 6" bölümü.
+    Açık: gerçek bildirime dokunarak açılma denenmedi (izin verilmedi; aynı yol
+    `simctl openurl` ve Debug'daki deneme bildirimiyle); Reduce Motion'da balonun durması
+    simülatörde denenmedi; uygulama açıkken dakikalık zaman çizelgesiyle yeni taşa
+    geçişte açılma beklenerek denenmedi (aynı koşul, testli).
 
 ### [ ] Faz 12 — SPM'e bölme
 Kodda adıyla geçiyor (`NetworkError+Message.swift:14`, orada "Faz 9").
